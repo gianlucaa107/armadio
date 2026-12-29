@@ -52,12 +52,26 @@ input[type=checkbox]:not(:checked){background:var(--dirty)}
 input[type=checkbox]:not(:checked)::after{left:2px}
 dialog{margin:auto;border:0;border-radius:16px;padding:20px;width:min(90vw,340px);background:var(--bg);color:var(--text);text-align:center}
 dialog::backdrop{background:rgba(0,0,0,.5)}
+/* Effetto vetro */
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom));background:radial-gradient(circle at 10% 0,rgba(110,130,255,.22),transparent 45%),radial-gradient(circle at 90% 100%,rgba(255,120,180,.18),transparent 45%),var(--bg) fixed;min-height:100vh}
+nav,.chip{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 2px rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.12)}
+nav{left:16px;right:16px;max-width:440px;margin:auto;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px;border-radius:40px}
+nav button{border-radius:30px}
+nav button.attivo:not(.piu){background:rgba(127,127,160,.18)}
+.filtri{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;margin:4px -16px 0;scrollbar-width:none}
+.filtri::-webkit-scrollbar{display:none}
+.chip{flex:none;color:var(--text);font:500 15px -apple-system,sans-serif;min-height:40px;padding:0 16px;border-radius:30px}
+.chip.scelto{background:var(--accent);color:var(--card);font-weight:600}
+#sottofiltri .chip{font-size:14px;min-height:36px}
+@media (prefers-color-scheme:dark){nav,.chip{background:rgba(60,60,70,.45);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 6px 20px rgba(0,0,0,.5)}.chip.scelto{background:var(--accent)}}
 </style>
 </head>
 <body>
 <main id="armadio">
   <h1>Il Mio Armadio</h1>
   <p class="muted" id="conteggio"></p>
+  <div class="filtri" id="filtri"></div>
+  <div class="filtri" id="sottofiltri"></div>
   <div id="griglia"></div>
   <div id="vuoto" hidden><p>L’armadio è vuoto.</p><p class="muted">Tocca + per aggiungere il primo capo.</p></div>
 </main>
@@ -78,6 +92,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="gruppo">
     <label class="riga">Nome<input type="text" id="nome" placeholder="Es. Felpa blu" maxlength="60"></label>
     <label class="riga">Categoria<select id="categoria"><option>Maglie</option><option>Pantaloni</option><option>Felpe</option><option>Giubbotti</option><option>Scarpe</option><option>Accessori</option></select></label>
+    <label class="riga">Tipo<select id="sottocategoria"></select></label>
     <label class="riga">Colore<input type="text" id="colore" placeholder="Es. Blu" maxlength="30"></label>
     <label class="riga">Stagione<select id="stagione"><option>Estate</option><option>Inverno</option><option>Mezze stagioni</option><option>Tutte</option></select></label>
   </div>
@@ -102,6 +117,45 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <script>
 const $ = id => document.getElementById(id);
+
+// Per aggiungere un tipo, scrivilo tra virgolette nella sua categoria
+const TIPI = {
+  Maglie: ["T-shirt", "Longsleeve", "Maglioni", "Polo", "Camicie", "Canotte"],
+  Pantaloni: ["Jeans", "Chino", "Cargo", "Tute", "Shorts", "Eleganti"],
+  Felpe: ["Con cappuccio", "Girocollo", "Con zip"],
+  Giubbotti: ["Piumini", "Giacche", "Cappotti", "Antivento"],
+  Scarpe: ["Sneakers", "Stivali", "Eleganti", "Sandali"],
+  Accessori: ["Cappelli", "Cinture", "Borse", "Sciarpe", "Altro"]
+};
+let filtro = "", sottofiltro = "";
+
+function chip(riga, testo, scelto, azione) {
+  const b = document.createElement("button");
+  b.className = "chip" + (scelto ? " scelto" : "");
+  b.textContent = testo;
+  b.setAttribute("aria-pressed", scelto);
+  b.onclick = azione;
+  $(riga).append(b);
+}
+function mostraFiltri() {
+  const posizione = [$("filtri").scrollLeft, $("sottofiltri").scrollLeft];
+  $("filtri").textContent = $("sottofiltri").textContent = "";
+  for (const c of ["", ...Object.keys(TIPI)])
+    chip("filtri", c || "Tutti", filtro === c, () => { filtro = c; sottofiltro = ""; disegna(); $("sottofiltri").scrollLeft = 0; });
+  if (filtro)
+    for (const t of ["", ...TIPI[filtro]])
+      chip("sottofiltri", t || "Tutti i tipi", sottofiltro === t, () => { sottofiltro = t; disegna(); });
+  $("sottofiltri").hidden = !filtro;
+  $("filtri").scrollLeft = posizione[0];
+  $("sottofiltri").scrollLeft = posizione[1];
+}
+function riempiTipi(scelto) {
+  const menu = $("sottocategoria");
+  menu.textContent = "";
+  menu.add(new Option("Nessuno", ""));
+  for (const t of TIPI[$("categoria").value] || []) menu.add(new Option(t, t));
+  menu.value = scelto || "";
+}
 let db, capi = [], corrente = null, foto = "", daImportare = [], caricamentoFoto = false;
 
 function apriDB() {
@@ -131,8 +185,13 @@ function leggi() {
 
 async function mostraCapi() {
   capi = (await leggi()).sort((a, b) => b.creato - a.creato);
+  disegna();
+}
+function disegna() {
+  mostraFiltri();
+  const visibili = capi.filter(c => (!filtro || c.categoria === filtro) && (!sottofiltro || c.sottocategoria === sottofiltro));
   $("griglia").textContent = "";
-  for (const c of capi) {
+  for (const c of visibili) {
     const b = document.createElement("button");
     b.className = "capo";
     const img = document.createElement("img");
@@ -141,7 +200,7 @@ async function mostraCapi() {
     const nome = document.createElement("b");
     nome.textContent = c.nome;
     const cat = document.createElement("span");
-    cat.className = "muted"; cat.textContent = c.categoria;
+    cat.className = "muted"; cat.textContent = c.sottocategoria || c.categoria;
     info.append(nome, cat);
     b.append(img, info);
     if (!c.disponibile) {
@@ -154,7 +213,9 @@ async function mostraCapi() {
   }
   const sporchi = capi.filter(c => !c.disponibile).length;
   $("conteggio").textContent = capi.length ? `Capi: ${capi.length}, da lavare: ${sporchi}` : "";
-  $("vuoto").hidden = capi.length > 0;
+  $("vuoto").hidden = visibili.length > 0;
+  $("vuoto").firstElementChild.textContent = capi.length ? "Nessun capo qui." : "L’armadio è vuoto.";
+  $("vuoto").lastElementChild.textContent = capi.length ? "Tocca + per aggiungerne uno." : "Tocca + per aggiungere il primo capo.";
 }
 
 function mostraFoto() {
@@ -170,7 +231,8 @@ function apriEditor(c) {
   foto = c ? c.foto : "";
   $("titoloEditor").textContent = c ? "Modifica capo" : "Nuovo capo";
   $("nome").value = c ? c.nome : "";
-  $("categoria").value = c ? c.categoria : "Maglie";
+  $("categoria").value = c ? c.categoria : filtro || "Maglie";
+  riempiTipi(c ? c.sottocategoria : sottofiltro);
   $("colore").value = c ? c.colore : "";
   $("stagione").value = c ? c.stagione : "Tutte";
   $("disponibile").checked = c ? c.disponibile : true;
@@ -225,6 +287,7 @@ async function salva() {
     creato: corrente ? corrente.creato : Date.now(),
     nome, foto,
     categoria: $("categoria").value,
+    sottocategoria: $("sottocategoria").value,
     colore: $("colore").value.trim(),
     stagione: $("stagione").value,
     disponibile: $("disponibile").checked
@@ -238,6 +301,7 @@ async function salva() {
 }
 $("salva").onclick = $("salva2").onclick = salva;
 $("annulla").onclick = chiudi;
+$("categoria").onchange = () => riempiTipi("");
 $("disponibile").onchange = testoStato;
 $("elimina").onclick = async () => {
   if (!confirm("Vuoi eliminare questo capo? Non si può annullare.")) return;
@@ -294,7 +358,7 @@ $("fileBackup").onchange = async e => {
       if (!c || !testoValido(c.id) || !testoValido(c.foto).startsWith("data:image/")) throw 0;
       return {
         id: c.id, foto: c.foto, creato: Number(c.creato) || Date.now(),
-        nome: testoValido(c.nome), categoria: testoValido(c.categoria),
+        nome: testoValido(c.nome), sottocategoria: testoValido(c.sottocategoria), categoria: testoValido(c.categoria),
         colore: testoValido(c.colore), stagione: testoValido(c.stagione),
         disponibile: c.disponibile !== false
       };

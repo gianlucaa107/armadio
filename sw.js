@@ -1,9 +1,9 @@
-const CACHE = "armadio-v1";
+const CACHE = "armadio-v2";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(["./", "index.html", "manifest.json"]);
+    await cache.addAll(["./", "index.html", "manifest.json"].map(u => new Request(u, { cache: "reload" })));
     // L'icona non blocca l'installazione se manca
     await cache.add("icon.png").catch(() => {});
     await self.skipWaiting();
