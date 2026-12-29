@@ -40,7 +40,7 @@ nav .piu{min-width:56px;width:56px;height:56px;border-radius:50%;background:var(
 .azione{width:100%;border:0;background:var(--card);color:var(--accent);font:600 17px -apple-system,sans-serif;min-height:50px;border-radius:14px;margin-top:10px}
 .primaria{background:var(--accent);color:var(--card)}
 .rosso{color:var(--danger)}
-#editor{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:3;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+#editor,#editorOutfit{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:3;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
 .testa{display:flex;justify-content:space-between;align-items:center}
 .testa button{border:0;background:none;color:var(--accent);font:inherit;padding:10px 0}
 .foto{display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:16px;min-height:200px;margin-top:8px;overflow:hidden;color:var(--accent);position:relative}
@@ -64,16 +64,35 @@ nav button.attivo:not(.piu){background:rgba(127,127,160,.18)}
 .chip.scelto{background:var(--accent);color:var(--card);font-weight:600}
 #sottofiltri .chip{font-size:14px;min-height:36px}
 @media (prefers-color-scheme:dark){nav,.chip{background:rgba(60,60,70,.45);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 6px 20px rgba(0,0,0,.5)}.chip.scelto{background:var(--accent)}}
+nav button{min-width:72px}
+nav .piu{min-width:56px}
+.campo{width:100%;min-height:44px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--text);font:17px -apple-system,sans-serif;padding:0 18px;margin:8px 0;-webkit-appearance:none;appearance:none}
+.mini{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+.mini figure{width:72px;font-size:12px;text-align:center;color:var(--dirty)}
+.mini img{width:72px;height:90px;object-fit:cover;border-radius:10px;display:block}
+.capo.scelto{outline:4px solid var(--accent);outline-offset:-4px}
+.capo.scelto::after{content:"✓";position:absolute;top:8px;right:8px;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:var(--accent);color:var(--card);font-weight:700}
+#scelte{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:12px}
 </style>
 </head>
 <body>
 <main id="armadio">
   <h1>Il Mio Armadio</h1>
   <p class="muted" id="conteggio"></p>
+  <input type="search" class="campo" id="cerca" placeholder="Cerca per nome, tipo o colore" aria-label="Cerca">
   <div class="filtri" id="filtri"></div>
   <div class="filtri" id="sottofiltri"></div>
   <div id="griglia"></div>
   <div id="vuoto" hidden><p>L’armadio è vuoto.</p><p class="muted">Tocca + per aggiungere il primo capo.</p></div>
+</main>
+
+<main id="outfit" hidden>
+  <h1>Outfit</h1>
+  <select class="campo" id="meteo" aria-label="Stagione"><option>Estate</option><option>Inverno</option><option>Mezze stagioni</option></select>
+  <button class="azione primaria" id="caso">Cosa mi metto oggi?</button>
+  <div id="proposta"></div>
+  <button class="azione" id="nuovoOutfit">+ Nuovo outfit</button>
+  <div id="listaOutfit"></div>
 </main>
 
 <main id="impostazioni" hidden>
@@ -102,9 +121,21 @@ nav button.attivo:not(.piu){background:rgba(127,127,160,.18)}
 </main>
 </div>
 
+<div id="editorOutfit" hidden>
+<main>
+  <div class="testa"><button id="annullaOutfit">Annulla</button><b id="titoloOutfit"></b><button id="salvaOutfit"><b>Salva</b></button></div>
+  <input type="text" class="campo" id="nomeOutfit" placeholder="Nome, es. Università" maxlength="60" list="idee" aria-label="Nome outfit">
+  <datalist id="idee"><option value="Università"><option value="Uscita"><option value="Sport"></datalist>
+  <p class="muted" id="quanti"></p>
+  <div id="scelte"></div>
+  <button class="azione rosso" id="eliminaOutfit">Elimina outfit</button>
+</main>
+</div>
+
 <nav>
   <button id="navArmadio" class="attivo"><span>👕</span>Armadio</button>
   <button class="piu" id="aggiungi" aria-label="Aggiungi capo">+</button>
+  <button id="navOutfit"><span>✨</span>Outfit</button>
   <button id="navImpostazioni"><span>⚙️</span>Impostazioni</button>
 </nav>
 
@@ -156,12 +187,15 @@ function riempiTipi(scelto) {
   for (const t of TIPI[$("categoria").value] || []) menu.add(new Option(t, t));
   menu.value = scelto || "";
 }
-let db, capi = [], corrente = null, foto = "", daImportare = [], caricamentoFoto = false;
+let db, capi = [], corrente = null, foto = "", daImportare = [], outfits = [], outfitImportati = null, caricamentoFoto = false;
 
 function apriDB() {
   return new Promise((ok, ko) => {
-    const r = indexedDB.open("armadio", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("capi", { keyPath: "id" });
+    const r = indexedDB.open("armadio", 2);
+    r.onupgradeneeded = () => {
+      for (const n of ["capi", "outfit"])
+        if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" });
+    };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => ko(r.error);
   });
@@ -169,27 +203,30 @@ function apriDB() {
 // Esegue una modifica e aspetta che sia davvero salvata
 function scrivi(azione) {
   return new Promise((ok, ko) => {
-    const t = db.transaction("capi", "readwrite");
-    azione(t.objectStore("capi"));
+    const t = db.transaction(["capi", "outfit"], "readwrite");
+    azione(t.objectStore("capi"), t.objectStore("outfit"));
     t.oncomplete = () => ok();
     t.onerror = t.onabort = () => ko(t.error);
   });
 }
-function leggi() {
+function leggi(archivio) {
   return new Promise((ok, ko) => {
-    const r = db.transaction("capi").objectStore("capi").getAll();
+    const r = db.transaction(archivio).objectStore(archivio).getAll();
     r.onsuccess = () => ok(r.result);
     r.onerror = () => ko(r.error);
   });
 }
 
 async function mostraCapi() {
-  capi = (await leggi()).sort((a, b) => b.creato - a.creato);
+  capi = (await leggi("capi")).sort((a, b) => b.creato - a.creato);
+  outfits = (await leggi("outfit")).sort((a, b) => b.creato - a.creato);
   disegna();
+  disegnaOutfit();
 }
 function disegna() {
   mostraFiltri();
-  const visibili = capi.filter(c => (!filtro || c.categoria === filtro) && (!sottofiltro || c.sottocategoria === sottofiltro));
+  const parole = semplice($("cerca").value).split(" ").filter(Boolean);
+  const visibili = capi.filter(c => parole.every(p => semplice([c.nome, c.categoria, c.sottocategoria, c.colore].join(" ")).includes(p)) && (!filtro || c.categoria === filtro) && (!sottofiltro || c.sottocategoria === sottofiltro));
   $("griglia").textContent = "";
   for (const c of visibili) {
     const b = document.createElement("button");
@@ -214,7 +251,7 @@ function disegna() {
   const sporchi = capi.filter(c => !c.disponibile).length;
   $("conteggio").textContent = capi.length ? `Capi: ${capi.length}, da lavare: ${sporchi}` : "";
   $("vuoto").hidden = visibili.length > 0;
-  $("vuoto").firstElementChild.textContent = capi.length ? "Nessun capo qui." : "L’armadio è vuoto.";
+  $("vuoto").firstElementChild.textContent = capi.length ? "Nessun capo trovato." : "L’armadio è vuoto.";
   $("vuoto").lastElementChild.textContent = capi.length ? "Tocca + per aggiungerne uno." : "Tocca + per aggiungere il primo capo.";
 }
 
@@ -304,22 +341,27 @@ $("annulla").onclick = chiudi;
 $("categoria").onchange = () => riempiTipi("");
 $("disponibile").onchange = testoStato;
 $("elimina").onclick = async () => {
-  if (!confirm("Vuoi eliminare questo capo? Non si può annullare.")) return;
+  if (!confirm("Vuoi eliminare questo capo? Verrà tolto anche dagli outfit.")) return;
   try {
-    await scrivi(s => s.delete(corrente.id));
+    const id = corrente.id;
+    await scrivi((s, o) => {
+      s.delete(id);
+      outfits.filter(x => x.capi.includes(id)).forEach(x => o.put({ ...x, capi: x.capi.filter(i => i !== id) }));
+    });
     await mostraCapi();
     chiudi();
   } catch { alert("Eliminazione non riuscita."); }
 };
 
 function pagina(nome) {
-  $("armadio").hidden = nome !== "armadio";
-  $("impostazioni").hidden = nome !== "impostazioni";
-  $("navArmadio").classList.toggle("attivo", nome === "armadio");
-  $("navImpostazioni").classList.toggle("attivo", nome === "impostazioni");
+  for (const [id, bottone] of [["armadio", "navArmadio"], ["outfit", "navOutfit"], ["impostazioni", "navImpostazioni"]]) {
+    $(id).hidden = nome !== id;
+    $(bottone).classList.toggle("attivo", nome === id);
+  }
   scrollTo(0, 0);
 }
 $("navArmadio").onclick = () => pagina("armadio");
+$("navOutfit").onclick = () => pagina("outfit");
 $("navImpostazioni").onclick = () => pagina("impostazioni");
 $("aggiungi").onclick = () => apriEditor(null);
 
@@ -334,7 +376,7 @@ function scarica(file) {
 }
 $("esporta").onclick = async () => {
   if (!capi.length) return alert("Non ci sono ancora capi da esportare.");
-  const testo = JSON.stringify({ app: "il-mio-armadio", versione: 1, capi });
+  const testo = JSON.stringify({ app: "il-mio-armadio", versione: 2, capi, outfit: outfits });
   const d = new Date();
   const data = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   const file = new File([testo], `armadio-backup-${data}.json`, { type: "application/json" });
@@ -363,7 +405,11 @@ $("fileBackup").onchange = async e => {
         disponibile: c.disponibile !== false
       };
     });
-    $("testoScelta").textContent = `Capi nel backup: ${daImportare.length}. Capi sul telefono: ${capi.length}. “Unisci” aggiunge i nuovi e aggiorna quelli uguali con la versione del backup. “Sostituisci tutto” cancella i capi attuali.`;
+    outfitImportati = Array.isArray(dati.outfit) ? dati.outfit.map(o => {
+      if (!o || !testoValido(o.id) || !Array.isArray(o.capi)) throw 0;
+      return { id: o.id, nome: testoValido(o.nome), creato: Number(o.creato) || Date.now(), capi: o.capi.filter(testoValido) };
+    }) : null;
+    $("testoScelta").textContent = `Capi nel backup: ${daImportare.length}. Capi sul telefono: ${capi.length}. Outfit nel backup: ${outfitImportati ? outfitImportati.length : 0}. “Unisci” aggiunge i nuovi e aggiorna quelli uguali con la versione del backup. “Sostituisci tutto” cancella i capi attuali (e gli outfit, se il backup ne contiene).`;
     $("scelta").showModal();
   } catch { alert("Questo file non è un backup valido dell’armadio."); }
 };
@@ -371,9 +417,13 @@ async function importa(sostituisci) {
   $("scelta").close();
   if (sostituisci && !confirm("Confermi? I capi presenti ora verranno sostituiti.")) return;
   try {
-    await scrivi(s => {
-      if (sostituisci) s.clear();
+    await scrivi((s, o) => {
+      if (sostituisci) {
+        s.clear();
+        if (outfitImportati) o.clear();
+      }
       daImportare.forEach(c => s.put(c));
+      (outfitImportati || []).forEach(x => o.put(x));
     });
     await mostraCapi();
     pagina("armadio");
@@ -384,6 +434,119 @@ async function importa(sostituisci) {
 $("unisci").onclick = () => importa(false);
 $("sostituisci").onclick = () => importa(true);
 $("noImport").onclick = () => $("scelta").close();
+
+const semplice = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+$("cerca").oninput = disegna;
+
+// ---- Outfit ----
+let outfitCorrente = null, selezione = new Set(), ultima = "";
+const mese = new Date().getMonth();
+$("meteo").value = mese >= 5 && mese <= 8 ? "Estate" : mese >= 10 || mese <= 1 ? "Inverno" : "Mezze stagioni";
+
+function miniature(lista) {
+  const riga = document.createElement("div");
+  riga.className = "mini";
+  for (const c of lista) {
+    const f = document.createElement("figure");
+    const img = document.createElement("img");
+    img.src = c.foto; img.alt = c.nome;
+    f.append(img, c.disponibile ? "" : "Da lavare");
+    riga.append(f);
+  }
+  return riga;
+}
+function scheda(titolo, lista, testoBottone, azione) {
+  const d = document.createElement("div");
+  d.className = "gruppo";
+  const testa = document.createElement("div");
+  testa.className = "riga";
+  const nome = document.createElement("b");
+  nome.textContent = titolo;
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = testoBottone;
+  b.onclick = azione;
+  testa.append(nome, b);
+  d.append(testa, miniature(lista));
+  if (!lista.length) d.lastChild.textContent = "Nessun capo: modifica o elimina l’outfit.";
+  return d;
+}
+function disegnaOutfit() {
+  $("proposta").textContent = $("listaOutfit").textContent = "";
+  for (const o of outfits)
+    $("listaOutfit").append(scheda(o.nome, capi.filter(c => o.capi.includes(c.id)), "Modifica", () => apriOutfit(o)));
+}
+$("meteo").onchange = () => { $("proposta").textContent = ""; };
+$("caso").onclick = () => {
+  const stagione = $("meteo").value;
+  const adatti = capi.filter(c => c.disponibile && (c.stagione === stagione || c.stagione === "Tutte"));
+  const gruppi = [["Maglie", "Felpe"], ["Pantaloni"], ["Scarpe"]].map(g => adatti.filter(c => g.includes(c.categoria)));
+  const mancanti = ["una maglia o felpa", "un pantalone", "un paio di scarpe"].filter((_, i) => !gruppi[i].length);
+  if (mancanti.length) return alert(`Per ${stagione} manca tra i capi disponibili: ${mancanti.join(", ")}.`);
+  let scelti, chiave, tentativi = 0;
+  do {
+    scelti = gruppi.map(g => g[Math.floor(Math.random() * g.length)]);
+    chiave = scelti.map(c => c.id).join();
+  } while (chiave === ultima && ++tentativi < 20);
+  ultima = chiave;
+  $("proposta").textContent = "";
+  $("proposta").append(scheda("Oggi ti consiglio", scelti, "Salva", () => apriOutfit(null, scelti.map(c => c.id))));
+};
+
+function apriOutfit(o, ids) {
+  outfitCorrente = o;
+  selezione = new Set(o ? o.capi : ids || []);
+  $("titoloOutfit").textContent = o ? "Modifica outfit" : "Nuovo outfit";
+  $("nomeOutfit").value = o ? o.nome : "";
+  $("eliminaOutfit").hidden = !o;
+  $("scelte").textContent = "";
+  const conta = () => { $("quanti").textContent = capi.length ? `Tocca i capi da includere. Scelti: ${capi.filter(c => selezione.has(c.id)).length}` : "Prima aggiungi dei capi all’armadio."; };
+  for (const c of capi) {
+    const b = document.createElement("button");
+    b.className = "capo" + (selezione.has(c.id) ? " scelto" : "");
+    b.setAttribute("aria-pressed", selezione.has(c.id));
+    const img = document.createElement("img");
+    img.src = c.foto; img.alt = "";
+    const info = document.createElement("div");
+    info.textContent = c.nome;
+    b.append(img, info);
+    b.onclick = () => {
+      if (!selezione.delete(c.id)) selezione.add(c.id);
+      b.classList.toggle("scelto");
+      b.setAttribute("aria-pressed", selezione.has(c.id));
+      conta();
+    };
+    $("scelte").append(b);
+  }
+  conta();
+  $("editorOutfit").hidden = false;
+  $("editorOutfit").scrollTop = 0;
+}
+const chiudiOutfit = () => { $("editorOutfit").hidden = true; };
+$("nuovoOutfit").onclick = () => apriOutfit(null);
+$("annullaOutfit").onclick = chiudiOutfit;
+$("salvaOutfit").onclick = async () => {
+  const nome = $("nomeOutfit").value.trim();
+  const ids = capi.filter(c => selezione.has(c.id)).map(c => c.id);
+  if (!nome) return alert("Scrivi il nome dell’outfit.");
+  if (!ids.length) return alert("Scegli almeno un capo.");
+  const o = outfitCorrente || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), creato: Date.now() };
+  // Lo stesso id evita doppioni se tocchi Salva due volte
+  outfitCorrente = o;
+  try {
+    await scrivi((s, archivio) => archivio.put({ id: o.id, creato: o.creato, nome, capi: ids }));
+    await mostraCapi();
+    chiudiOutfit();
+  } catch { alert("Salvataggio non riuscito."); }
+};
+$("eliminaOutfit").onclick = async () => {
+  if (!confirm("Eliminare questo outfit? I capi restano nell’armadio.")) return;
+  try {
+    await scrivi((s, o) => o.delete(outfitCorrente.id));
+    await mostraCapi();
+    chiudiOutfit();
+  } catch { alert("Eliminazione non riuscita."); }
+};
 
 apriDB().then(async d => {
   db = d;
