@@ -1,0 +1,13 @@
+{
+  "name": "Il Mio Armadio",
+  "short_name": "Armadio",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f3f7",
+  "theme_color": "#f2f3f7",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

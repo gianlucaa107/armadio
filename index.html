@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Il Mio Armadio">
+<meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Il Mio Armadio</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f3f7;--card:#fff;--text:#16171c;--muted:#6b6d76;--line:#dcdde3;--accent:#3d4fd1;--dirty:#b25c00;--danger:#d22f27;--ok:#2e9e50}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989f;--line:#38383a;--accent:#8c9bff;--dirty:#ffae4a;--danger:#ff6961;--ok:#32d15a}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(80px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+[hidden]{display:none!important}
+main{max-width:700px;margin:auto;padding:16px}
+h1{font-size:34px;letter-spacing:-.02em;margin:8px 0 4px}
+.muted{color:var(--muted);font-size:15px}
+#griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.capo{border:0;background:var(--card);color:var(--text);border-radius:16px;overflow:hidden;text-align:left;font:inherit;position:relative}
+.capo img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.capo div{padding:8px 10px 10px}
+.capo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.badge{position:absolute;top:8px;left:8px;background:var(--card);color:var(--dirty);font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px}
+#vuoto{text-align:center;padding:70px 20px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-around;background:var(--card);border-top:.5px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav button{border:0;background:none;color:var(--muted);font:12px -apple-system,sans-serif;min-width:90px;min-height:48px}
+nav button span{display:block;font-size:22px}
+nav button.attivo{color:var(--accent)}
+nav .piu{min-width:56px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--card);font-size:34px;line-height:1}
+.gruppo{background:var(--card);border-radius:14px;margin:16px 0;overflow:hidden}
+.riga{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:50px;border-bottom:.5px solid var(--line)}
+.riga:last-child{border:0}
+.riga input[type=text],.riga select{border:0;background:transparent;color:var(--accent);font:inherit;text-align:right;flex:1;min-width:0}
+.azione{width:100%;border:0;background:var(--card);color:var(--accent);font:600 17px -apple-system,sans-serif;min-height:50px;border-radius:14px;margin-top:10px}
+.primaria{background:var(--accent);color:var(--card)}
+.rosso{color:var(--danger)}
+#editor{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:3;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+.testa{display:flex;justify-content:space-between;align-items:center}
+.testa button{border:0;background:none;color:var(--accent);font:inherit;padding:10px 0}
+.foto{display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:16px;min-height:200px;margin-top:8px;overflow:hidden;color:var(--accent);position:relative}
+.foto img{width:100%;max-height:55vh;object-fit:contain}
+.foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:31px;background:var(--ok);position:relative;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:22px;transition:left .2s}
+input[type=checkbox]:not(:checked){background:var(--dirty)}
+input[type=checkbox]:not(:checked)::after{left:2px}
+dialog{margin:auto;border:0;border-radius:16px;padding:20px;width:min(90vw,340px);background:var(--bg);color:var(--text);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<main id="armadio">
+  <h1>Il Mio Armadio</h1>
+  <p class="muted" id="conteggio"></p>
+  <div id="griglia"></div>
+  <div id="vuoto" hidden><p>L’armadio è vuoto.</p><p class="muted">Tocca + per aggiungere il primo capo.</p></div>
+</main>
+
+<main id="impostazioni" hidden>
+  <h1>Impostazioni</h1>
+  <p class="muted">Foto e dati restano solo su questo telefono. Salva spesso un backup.</p>
+  <button class="azione" id="esporta">Esporta backup (.json)</button>
+  <button class="azione" id="importa">Importa backup (.json)</button>
+  <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+</main>
+
+<div id="editor" hidden>
+<main>
+  <div class="testa"><button id="annulla">Annulla</button><b id="titoloEditor"></b><button id="salva"><b>Salva</b></button></div>
+  <label class="foto"><img id="anteprima" alt="Foto del capo" hidden><span id="testoFoto">📷 Aggiungi foto</span><input type="file" id="foto" accept="image/*"></label>
+  <p class="muted" id="aiutoFoto" hidden>Tocca la foto per cambiarla.</p>
+  <div class="gruppo">
+    <label class="riga">Nome<input type="text" id="nome" placeholder="Es. Felpa blu" maxlength="60"></label>
+    <label class="riga">Categoria<select id="categoria"><option>Maglie</option><option>Pantaloni</option><option>Felpe</option><option>Giubbotti</option><option>Scarpe</option><option>Accessori</option></select></label>
+    <label class="riga">Colore<input type="text" id="colore" placeholder="Es. Blu" maxlength="30"></label>
+    <label class="riga">Stagione<select id="stagione"><option>Estate</option><option>Inverno</option><option>Mezze stagioni</option><option>Tutte</option></select></label>
+  </div>
+  <div class="gruppo"><label class="riga"><span id="testoStato"></span><input type="checkbox" id="disponibile" role="switch"></label></div>
+  <button class="azione primaria" id="salva2">Salva capo</button>
+  <button class="azione rosso" id="elimina">Elimina capo</button>
+</main>
+</div>
+
+<nav>
+  <button id="navArmadio" class="attivo"><span>👕</span>Armadio</button>
+  <button class="piu" id="aggiungi" aria-label="Aggiungi capo">+</button>
+  <button id="navImpostazioni"><span>⚙️</span>Impostazioni</button>
+</nav>
+
+<dialog id="scelta">
+  <p id="testoScelta"></p>
+  <button class="azione" id="unisci">Unisci</button>
+  <button class="azione rosso" id="sostituisci">Sostituisci tutto</button>
+  <button class="azione" id="noImport">Annulla</button>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+let db, capi = [], corrente = null, foto = "", daImportare = [], caricamentoFoto = false;
+
+function apriDB() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open("armadio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("capi", { keyPath: "id" });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+// Esegue una modifica e aspetta che sia davvero salvata
+function scrivi(azione) {
+  return new Promise((ok, ko) => {
+    const t = db.transaction("capi", "readwrite");
+    azione(t.objectStore("capi"));
+    t.oncomplete = () => ok();
+    t.onerror = t.onabort = () => ko(t.error);
+  });
+}
+function leggi() {
+  return new Promise((ok, ko) => {
+    const r = db.transaction("capi").objectStore("capi").getAll();
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+
+async function mostraCapi() {
+  capi = (await leggi()).sort((a, b) => b.creato - a.creato);
+  $("griglia").textContent = "";
+  for (const c of capi) {
+    const b = document.createElement("button");
+    b.className = "capo";
+    const img = document.createElement("img");
+    img.src = c.foto; img.alt = ""; img.loading = "lazy";
+    const info = document.createElement("div");
+    const nome = document.createElement("b");
+    nome.textContent = c.nome;
+    const cat = document.createElement("span");
+    cat.className = "muted"; cat.textContent = c.categoria;
+    info.append(nome, cat);
+    b.append(img, info);
+    if (!c.disponibile) {
+      const s = document.createElement("span");
+      s.className = "badge"; s.textContent = "Da lavare";
+      b.append(s);
+    }
+    b.onclick = () => apriEditor(c);
+    $("griglia").append(b);
+  }
+  const sporchi = capi.filter(c => !c.disponibile).length;
+  $("conteggio").textContent = capi.length ? `Capi: ${capi.length}, da lavare: ${sporchi}` : "";
+  $("vuoto").hidden = capi.length > 0;
+}
+
+function mostraFoto() {
+  $("anteprima").hidden = $("aiutoFoto").hidden = !foto;
+  $("testoFoto").hidden = !!foto;
+  if (foto) $("anteprima").src = foto;
+}
+function testoStato() {
+  $("testoStato").textContent = $("disponibile").checked ? "Disponibile" : "Nel cesto dei panni";
+}
+function apriEditor(c) {
+  corrente = c;
+  foto = c ? c.foto : "";
+  $("titoloEditor").textContent = c ? "Modifica capo" : "Nuovo capo";
+  $("nome").value = c ? c.nome : "";
+  $("categoria").value = c ? c.categoria : "Maglie";
+  $("colore").value = c ? c.colore : "";
+  $("stagione").value = c ? c.stagione : "Tutte";
+  $("disponibile").checked = c ? c.disponibile : true;
+  $("foto").value = "";
+  $("elimina").hidden = !c;
+  testoStato(); mostraFoto();
+  $("editor").hidden = false;
+  $("editor").scrollTop = 0;
+}
+const chiudi = () => { $("editor").hidden = true; };
+
+// Ridimensiona a massimo 1000 px e salva in JPEG 0.78
+function comprimi(file) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(); };
+    img.src = url;
+  });
+}
+$("foto").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  caricamentoFoto = true;
+  try { foto = await comprimi(file); mostraFoto(); }
+  catch { alert("Non riesco a leggere questa foto. Scegline un’altra."); }
+  caricamentoFoto = false;
+};
+
+let salvando = false;
+async function salva() {
+  if (salvando) return;
+  if (caricamentoFoto) return alert("Aspetta un attimo, sto preparando la foto.");
+  if (!foto) return alert("Aggiungi una foto del capo.");
+  const nome = $("nome").value.trim();
+  if (!nome) return alert("Scrivi il nome del capo.");
+  salvando = true;
+  const capo = {
+    id: corrente ? corrente.id : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    creato: corrente ? corrente.creato : Date.now(),
+    nome, foto,
+    categoria: $("categoria").value,
+    colore: $("colore").value.trim(),
+    stagione: $("stagione").value,
+    disponibile: $("disponibile").checked
+  };
+  try {
+    await scrivi(s => s.put(capo));
+    await mostraCapi();
+    chiudi();
+  } catch { alert("Salvataggio non riuscito. Controlla lo spazio libero sul telefono."); }
+  salvando = false;
+}
+$("salva").onclick = $("salva2").onclick = salva;
+$("annulla").onclick = chiudi;
+$("disponibile").onchange = testoStato;
+$("elimina").onclick = async () => {
+  if (!confirm("Vuoi eliminare questo capo? Non si può annullare.")) return;
+  try {
+    await scrivi(s => s.delete(corrente.id));
+    await mostraCapi();
+    chiudi();
+  } catch { alert("Eliminazione non riuscita."); }
+};
+
+function pagina(nome) {
+  $("armadio").hidden = nome !== "armadio";
+  $("impostazioni").hidden = nome !== "impostazioni";
+  $("navArmadio").classList.toggle("attivo", nome === "armadio");
+  $("navImpostazioni").classList.toggle("attivo", nome === "impostazioni");
+  scrollTo(0, 0);
+}
+$("navArmadio").onclick = () => pagina("armadio");
+$("navImpostazioni").onclick = () => pagina("impostazioni");
+$("aggiungi").onclick = () => apriEditor(null);
+
+function scarica(file) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$("esporta").onclick = async () => {
+  if (!capi.length) return alert("Non ci sono ancora capi da esportare.");
+  const testo = JSON.stringify({ app: "il-mio-armadio", versione: 1, capi });
+  const d = new Date();
+  const data = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  const file = new File([testo], `armadio-backup-${data}.json`, { type: "application/json" });
+  // Su iPhone apre il menu Condividi: scegli "Salva su File"
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name !== "AbortError") scarica(file); }
+  } else scarica(file);
+};
+
+const testoValido = v => typeof v === "string" ? v : "";
+$("importa").onclick = () => $("fileBackup").click();
+$("fileBackup").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const dati = JSON.parse(await file.text());
+    if (dati.app !== "il-mio-armadio" || !Array.isArray(dati.capi) || !dati.capi.length) throw 0;
+    daImportare = dati.capi.map(c => {
+      if (!c || !testoValido(c.id) || !testoValido(c.foto).startsWith("data:image/")) throw 0;
+      return {
+        id: c.id, foto: c.foto, creato: Number(c.creato) || Date.now(),
+        nome: testoValido(c.nome), categoria: testoValido(c.categoria),
+        colore: testoValido(c.colore), stagione: testoValido(c.stagione),
+        disponibile: c.disponibile !== false
+      };
+    });
+    $("testoScelta").textContent = `Capi nel backup: ${daImportare.length}. Capi sul telefono: ${capi.length}. “Unisci” aggiunge i nuovi e aggiorna quelli uguali con la versione del backup. “Sostituisci tutto” cancella i capi attuali.`;
+    $("scelta").showModal();
+  } catch { alert("Questo file non è un backup valido dell’armadio."); }
+};
+async function importa(sostituisci) {
+  $("scelta").close();
+  if (sostituisci && !confirm("Confermi? I capi presenti ora verranno sostituiti.")) return;
+  try {
+    await scrivi(s => {
+      if (sostituisci) s.clear();
+      daImportare.forEach(c => s.put(c));
+    });
+    await mostraCapi();
+    pagina("armadio");
+    alert("Backup importato.");
+  } catch { alert("Importazione non riuscita. I tuoi capi non sono stati modificati."); }
+  daImportare = [];
+}
+$("unisci").onclick = () => importa(false);
+$("sostituisci").onclick = () => importa(true);
+$("noImport").onclick = () => $("scelta").close();
+
+apriDB().then(async d => {
+  db = d;
+  await mostraCapi();
+  // Chiede al sistema di non cancellare i dati
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+}).catch(() => alert("Non riesco ad aprire l’archivio. Non usare la navigazione privata."));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
