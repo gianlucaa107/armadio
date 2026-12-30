@@ -1,11 +1,11 @@
-const CACHE = "armadio-v14";
+const CACHE = "armadio-v17";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(["./", "index.html", "manifest.json"].map(u => new Request(u, { cache: "reload" })));
     // L'icona non blocca l'installazione se manca
-    await cache.add("icon.png").catch(() => {});
+    await cache.add(new Request("icon.png", { cache: "reload" })).catch(() => {});
     await cache.add(new Request("./playwrite.ttf", { cache: "reload" })).catch(() => {});
     await self.skipWaiting();
   })());

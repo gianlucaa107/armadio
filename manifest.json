@@ -1,12 +1,12 @@
 {
-  "name": "Il Mio Armadio",
-  "short_name": "Armadio",
+  "name": "worn",
+  "short_name": "worn",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f3f7",
-  "theme_color": "#f2f3f7",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
   ]

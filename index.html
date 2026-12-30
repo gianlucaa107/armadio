@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Il Mio Armadio">
+<meta name="apple-mobile-web-app-title" content="worn">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png?v=3">
 <link rel="manifest" href="manifest.json">
 <script>
 (function(){
@@ -24,7 +24,7 @@
   setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},8000);
 })();
 </script>
-<title>Il Mio Armadio</title>
+<title>worn</title>
 <style>
 :root{color-scheme:light dark;--bg:#FAF7F2;--card:#fff;--text:#1A1816;--muted:#756D63;--line:rgba(120,96,60,.17);--accent:#7A2E35;--su:#FFF9F4;--danger:#A93A32;--dirty:#8A5A14;--campo:#F1ECE3;--vetro:rgba(250,247,242,.76);--ombra:0 1px 3px rgba(70,50,20,.05)}
 @media (prefers-color-scheme:dark){:root:not([data-tema=chiaro]){--bg:#121110;--card:#1D1B1A;--text:#F3EFEA;--muted:#A39B92;--line:rgba(240,225,200,.11);--accent:#D9959B;--su:#2A1014;--danger:#F08A80;--dirty:#E5B36A;--campo:#282523;--vetro:rgba(29,27,26,.74);--ombra:none}}
@@ -184,20 +184,41 @@ dialog .primaria{background:var(--accent)}
 #titoloEditor,#titoloOutfit{order:-1;flex:1;font-family:"Playwrite",Georgia,serif;font-size:clamp(25px,7.6vw,34px);font-weight:400;font-synthesis:none;line-height:1.9;text-transform:lowercase}
 .testa .chiudi{display:flex;align-items:center;justify-content:center;flex:none;width:40px;min-height:40px;border-radius:50%;background:var(--campo);color:var(--muted)}
 .chiudi .i{width:18px;height:18px}
+.pallino{border:1px solid rgba(128,128,128,.55)}
+.stagioni{grid-template-columns:repeat(3,1fr)}
+.barretta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.trigger{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);font-size:15px;font-weight:600}
+.trigger small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.trigger .i{width:18px;height:18px}
+#righe{justify-content:center}
+.voce{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font-size:17px;text-align:left}
+.voce span{flex:1}.voce b{color:var(--accent)}
+.capofila{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.capofila .eti{margin:0}
+.capofila button{width:40px;height:36px;border:0;background:none;color:var(--muted)}
+.capofila button[aria-pressed=true]{color:var(--accent)}
+.n2{--w:180px}.n3{--w:132px}.n4{--w:108px}
+.giostra{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:6px calc(50% - var(--w)/2);scrollbar-width:none}
+.giostra::-webkit-scrollbar{display:none}
+.giostra img{flex:none;width:var(--w);aspect-ratio:4/5;object-fit:contain;padding:8px;background:#FFFFFF;border:1px solid var(--line);border-radius:18px;scroll-snap-align:center;transform:scale(.84);opacity:.45;transition:transform .2s,opacity .2s}
+.giostra img.centro{transform:scale(1);opacity:1;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.niente{display:flex;align-items:center;justify-content:center;width:var(--w);aspect-ratio:4/5;margin:6px auto;padding:10px;text-align:center;font-size:13px;color:var(--muted);border:1.5px dashed var(--line);border-radius:18px}
 </style>
 </head>
 <body>
+<dialog id="menu"></dialog>
 <dialog id="conferma"><p id="domanda"></p><button class="azione primaria" id="si">Conferma</button><button class="azione" id="no">Annulla</button></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="splash" aria-hidden="true"><div>
   <svg class="i" viewBox="0 0 24 24"><path d="M5 3h14v16H5zM12 3v16M9.5 10v2M14.5 10v2M7 19v2M17 19v2"/></svg>
-  <p class="logo">Il Mio Armadio</p>
+  <p class="logo">worn</p>
   <div class="filo"></div>
 </div></div>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-foglia" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-neve" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol><symbol id="i-fiore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M10 10C6 4 11 1 12 5c1-4 6-1 2 5 7-1 7 5 2 4 4 3-1 7-4 1-3 6-8 2-4-1-5 1-5-5 2-4z"/></symbol><symbol id="i-freccia" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chiuso" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-aperto" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol><symbol id="i-r2" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol><symbol id="i-r3" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-r4" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
 <main id="armadio">
   <h1>Il Mio Armadio</h1>
   <p class="muted" id="conteggio"></p>
+  <div class="barretta"><button class="chip" id="vediTutti">Vedi tutti</button><button class="trigger" id="ordine" hidden></button></div>
   <div class="cerca"><svg class="i" aria-hidden="true"><use href="#i-cerca"/></svg><input type="search" class="campo" id="cerca" placeholder="Cerca per nome, tipo o colore" aria-label="Cerca"></div>
   <div class="filtri" id="filtri"></div>
   <div class="filtri" id="sottofiltri"></div>
@@ -208,11 +229,16 @@ dialog .primaria{background:var(--accent)}
 
 <main id="outfit" hidden>
   <h1>Outfit</h1>
-  <select class="campo" id="meteo" aria-label="Stagione"><option>Primavera</option><option>Estate</option><option>Autunno</option><option>Inverno</option></select>
-  <button class="azione primaria" id="caso"><svg class="i" aria-hidden="true"><use href="#i-stelle"/></svg>Cosa mi metto oggi?</button>
-  <div id="proposta"></div>
-  <button class="azione" id="nuovoOutfit"><svg class="i" aria-hidden="true"><use href="#i-piu"/></svg>Nuovo outfit</button>
-  <div id="listaOutfit"></div>
+  <div class="duo" id="seg"><button class="chip scelto" id="segVestimi">Vestimi</button><button class="chip" id="segSalvati">Salvati</button></div>
+  <div id="vestimi">
+    <div class="barretta"><button class="trigger" id="stagioneBtn"></button><button class="chip" id="soloDisp">Solo disponibili</button></div>
+    <div class="barretta" id="righe"></div>
+    <input type="hidden" id="meteo">
+    <div id="fasce"></div>
+    <button class="azione" id="casuale"><svg class="i" aria-hidden="true"><use href="#i-stelle"/></svg>Casuale</button>
+    <div class="duo"><button class="azione primaria" id="salvaLook">Salva outfit</button><button class="azione" id="indossaLook"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Indossato oggi</button></div>
+  </div>
+  <div id="salvati" hidden><button class="azione" id="nuovoOutfit"><svg class="i" aria-hidden="true"><use href="#i-piu"/></svg>Nuovo outfit</button><div id="listaOutfit"></div></div>
 </main>
 
 <main id="cesto" hidden>
@@ -299,19 +325,14 @@ function stagioniDi(c) {
 }
 function mostraStagioni(scelte) {
   stagioniScelte = new Set(scelte);
+  const tutte = stagioniScelte.size === 4;
   $("stagioni").textContent = "";
-  for (const x of STAGIONI) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = x;
-    const aggiorna = () => {
-      b.className = "chip" + (stagioniScelte.has(x) ? " scelto" : "");
-      b.setAttribute("aria-pressed", stagioniScelte.has(x));
-    };
-    b.onclick = () => { if (!stagioniScelte.delete(x)) stagioniScelte.add(x); aggiorna(); };
-    aggiorna();
-    $("stagioni").append(b);
-  }
+  chip("stagioni", "Tutte", tutte, () => mostraStagioni(tutte ? [] : STAGIONI));
+  for (const x of STAGIONI)
+    chip("stagioni", x, stagioniScelte.has(x), () => {
+      if (!stagioniScelte.delete(x)) stagioniScelte.add(x);
+      mostraStagioni([...stagioniScelte]);
+    });
 }
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ICONE = { Maglie: "maglia", Pantaloni: "pantaloni", Felpe: "felpa", Giubbotti: "giubbotto", Scarpe: "scarpa", Accessori: "borsa" };
@@ -396,12 +417,17 @@ async function mostraCapi() {
   disegnaOutfit();
   disegnaCesto();
   disegnaStat();
-  $("riepilogo").textContent = `In archivio: ${capi.length} capi e ${outfits.length} outfit, salvati solo su questo telefono.`;
+  disegnaVestimi();
+  $("riepilogo").textContent = `In archivio: ${capi.length} ${capi.length === 1 ? "capo" : "capi"} e ${outfits.length} outfit, salvati solo su questo telefono.`;
 }
 function disegna() {
   mostraFiltri();
   const parole = semplice($("cerca").value).split(" ").filter(Boolean);
   const visibili = capi.filter(c => parole.every(p => semplice([c.nome, c.categoria, c.sottocategoria, c.colore].join(" ")).includes(p)) && (!filtro || c.categoria === filtro) && (!sottofiltro || c.sottocategoria === sottofiltro));
+  if (tutti) visibili.sort(ORDINI[ordine][1]);
+  $("vediTutti").textContent = tutti ? "‹ Torna alle cartelle" : "Vedi tutti";
+  $("ordine").hidden = !tutti;
+  $("ordine").innerHTML = `<small>Ordina</small>${ORDINI[ordine][0]}${ico("freccia")}`;
   $("griglia").textContent = "";
   for (const c of visibili) {
     const b = document.createElement("button");
@@ -428,7 +454,7 @@ function disegna() {
   $("vuoto").hidden = visibili.length > 0;
   $("vuoto").querySelectorAll("p")[0].textContent = capi.length ? "Nessun capo trovato." : "L’armadio è vuoto.";
   $("vuoto").querySelectorAll("p")[1].textContent = capi.length ? "Tocca + per aggiungerne uno." : "Tocca + per aggiungere il primo capo.";
-  mostraCategorie(!filtro && !parole.length);
+  mostraCategorie(!filtro && !parole.length && !tutti);
 }
 
 function mostraFoto() {
@@ -546,14 +572,22 @@ function pagina(nome) {
     $(id).hidden = nome !== id;
     $(bottone).classList.toggle("attivo", nome === id);
   }
+  $("navImpostazioni").innerHTML = ico(nome === "impostazioni" ? "chiudi" : "ingranaggio");
+  $("navImpostazioni").setAttribute("aria-label", nome === "impostazioni" ? "Chiudi impostazioni" : "Impostazioni");
+  if (nome === "outfit") disegnaVestimi();
   scrollTo(0, 0);
 }
 $("navArmadio").onclick = () => {
-  if (!$("armadio").hidden) { filtro = sottofiltro = ""; $("cerca").value = ""; disegna(); }
+  if (!$("armadio").hidden) { tutti = false; filtro = sottofiltro = ""; $("cerca").value = ""; disegna(); }
   pagina("armadio");
 };
 $("navOutfit").onclick = () => pagina("outfit");
-$("navImpostazioni").onclick = () => pagina("impostazioni");
+let precedente = "armadio";
+$("navImpostazioni").onclick = () => {
+  if (!$("impostazioni").hidden) return pagina(precedente);
+  precedente = ["armadio", "outfit", "cesto", "stat"].find(x => !$(x).hidden) || "armadio";
+  pagina("impostazioni");
+};
 $("navCesto").onclick = () => pagina("cesto");
 $("navStat").onclick = () => pagina("stat");
 $("aggiungi").onclick = () => apriEditor(null);
@@ -669,7 +703,7 @@ function scheda(titolo, lista, testoBottone, azione) {
   return d;
 }
 function disegnaOutfit() {
-  $("proposta").textContent = $("listaOutfit").textContent = "";
+  $("listaOutfit").textContent = "";
   if (!outfits.length)
     $("listaOutfit").innerHTML = `<div class="vuoto">${ico("stelle")}<p>Nessun outfit salvato</p><p class="muted">Crea il primo abbinando i tuoi capi.</p></div>`;
   for (const o of outfits)
@@ -686,23 +720,6 @@ function disegnaOutfit() {
     $("listaOutfit").append(card);
   }
 }
-$("meteo").onchange = () => { $("proposta").textContent = ""; };
-$("caso").onclick = () => {
-  const stagione = $("meteo").value;
-  const adatti = capi.filter(c => c.disponibile && (stagioniDi(c).includes(stagione)));
-  const gruppi = [["Maglie", "Felpe"], ["Pantaloni"], ["Scarpe"]].map(g => adatti.filter(c => g.includes(c.categoria)));
-  const mancanti = ["una maglia o felpa", "un pantalone", "un paio di scarpe"].filter((_, i) => !gruppi[i].length);
-  if (mancanti.length) return avviso(`Per ${stagione} manca tra i capi disponibili: ${mancanti.join(", ")}.`);
-  let scelti, chiave, tentativi = 0;
-  do {
-    scelti = gruppi.map(g => g[Math.floor(Math.random() * g.length)]);
-    chiave = scelti.map(c => c.id).join();
-  } while (chiave === ultima && ++tentativi < 20);
-  ultima = chiave;
-  $("proposta").textContent = "";
-  $("proposta").append(scheda("Oggi ti consiglio", scelti, "Salva", () => apriOutfit(null, scelti.map(c => c.id))));
-};
-
 function apriOutfit(o, ids) {
   outfitCorrente = o;
   selezione = new Set(o ? o.capi : ids || []);
@@ -882,7 +899,7 @@ function disegnaStat() {
   const giorni = t => Math.floor((Date.now() - t) / 864e5);
   sezione("Top 5 più usati", capi.filter(c => c.usi > 0).sort((a, b) => b.usi - a.usi).slice(0, 5), c => `Utilizzi: ${c.usi}` + cpw(c), "Tocca “Indossato oggi” per iniziare.");
   sezione("Dimenticati da oltre 60 giorni", capi.filter(c => c.usi > 0 && giorni(c.ultimoUso) > 60), c => `Non indossato da ${giorni(c.ultimoUso)} giorni`, "Nessun capo dimenticato.");
-  sezione("Mai indossati", capi.filter(c => !c.usi), c => `0 utilizzi · aggiunto da ${giorni(c.creato)} giorni`, "Hai usato tutti i tuoi capi.");
+  sezione("Mai indossati", capi.filter(c => !c.usi), c => "0 utilizzi · aggiunto " + (giorni(c.creato) < 1 ? "oggi" : giorni(c.creato) === 1 ? "ieri" : `da ${giorni(c.creato)} giorni`), "Hai usato tutti i tuoi capi.");
 }
 
 // ---- Aspetto ----
@@ -977,6 +994,121 @@ function disegnaTemi() {
     $("temi").append(b);
   }
 }
+
+// ---- Menu su misura ----
+function menu(titolo, voci, attiva, scegli) {
+  const d = $("menu");
+  d.innerHTML = `<span class="eti">${titolo}</span>`;
+  for (const [valore, testo, icona] of voci) {
+    const b = document.createElement("button");
+    b.className = "voce";
+    b.innerHTML = (icona ? ico(icona) : "") + `<span>${testo}</span>` + (valore === attiva ? "<b>●</b>" : "");
+    b.onclick = () => { d.close(); scegli(valore); };
+    d.append(b);
+  }
+  d.onclick = e => { if (e.target === d) d.close(); };
+  d.showModal();
+}
+
+// ---- Ordinamento ----
+let tutti = false, ordine = "recenti";
+const inFondo = (f, verso) => (a, b) => {
+  const x = f(a), y = f(b);
+  return x === null || y === null ? (x === null) - (y === null) : (x - y) * verso;
+};
+const ORDINI = {
+  recenti: ["Più recenti", (a, b) => b.creato - a.creato],
+  piu: ["Più usati", (a, b) => (b.usi || 0) - (a.usi || 0)],
+  meno: ["Meno usati", (a, b) => (a.usi || 0) - (b.usi || 0)],
+  cpw: ["Costo per utilizzo", inFondo(c => haPrezzo(c) && c.usi > 0 ? c.prezzo / c.usi : null, 1)],
+  prezzo: ["Prezzo", inFondo(c => haPrezzo(c) ? c.prezzo : null, -1)]
+};
+$("vediTutti").onclick = () => { tutti = !tutti; filtro = sottofiltro = ""; $("cerca").value = ""; disegna(); };
+$("ordine").onclick = () => menu("Ordina per", Object.entries(ORDINI).map(([k, v]) => [k, v[0]]), ordine, v => { ordine = v; disegna(); });
+
+// ---- Vestimi ----
+const FASCE = [["Giubbotti", ["Giubbotti"]], ["Sopra", ["Maglie", "Felpe"]], ["Pantaloni", ["Pantaloni"]], ["Scarpe", ["Scarpe"]]];
+const METEO = [["Primavera", "Primavera", "fiore"], ["Estate", "Estate", "sole"], ["Autunno", "Autunno", "foglia"], ["Inverno", "Inverno", "neve"], ["Tutte", "Tutte", "griglia"]];
+const centrati = {}, bloccate = {};
+let numRighe = 3, soloDisp = true;
+const visibiliOra = () => FASCE.slice(numRighe === 4 ? 0 : 1, numRighe === 2 ? 3 : 4);
+const posizione = (g, el) => el.offsetLeft + el.offsetWidth / 2 - g.clientWidth / 2;
+
+function segnaCentro(g, nome) {
+  let migliore, minimo = Infinity;
+  for (const el of g.children) {
+    const d = Math.abs(posizione(g, el) - g.scrollLeft);
+    if (d < minimo) { minimo = d; migliore = el; }
+  }
+  for (const el of g.children) el.classList.toggle("centro", el === migliore);
+  if (migliore) centrati[nome] = migliore.dataset.id;
+}
+function disegnaVestimi() {
+  const meteo = METEO.find(m => m[0] === $("meteo").value);
+  $("stagioneBtn").innerHTML = `<small>Stagione</small>${ico(meteo[2])}${meteo[1]}${ico("freccia")}`;
+  $("soloDisp").className = "chip" + (soloDisp ? " scelto" : "");
+  $("righe").textContent = "";
+  for (const n of [2, 3, 4]) {
+    chip("righe", String(n), n === numRighe, () => { numRighe = n; disegnaVestimi(); }, "r" + n);
+  }
+  if (!$("vestimi").offsetParent) return;
+  $("fasce").textContent = "";
+  $("fasce").className = "n" + numRighe;
+  for (const [nome, categorie] of visibiliOra()) {
+    const lista = capi.filter(c => categorie.includes(c.categoria) && (!soloDisp || c.disponibile) && (meteo[0] === "Tutte" || stagioniDi(c).includes(meteo[0])));
+    const testa = document.createElement("div");
+    testa.className = "capofila";
+    testa.innerHTML = `<span class="eti">${nome}</span><button aria-label="Blocca ${nome}" aria-pressed="${!!bloccate[nome]}">${ico(bloccate[nome] ? "chiuso" : "aperto")}</button>`;
+    testa.lastChild.onclick = () => { bloccate[nome] = !bloccate[nome]; disegnaVestimi(); };
+    $("fasce").append(testa);
+    if (!lista.length) {
+      delete centrati[nome];
+      $("fasce").insertAdjacentHTML("beforeend", '<div class="niente">Nessun capo in questa fascia</div>');
+      continue;
+    }
+    const g = document.createElement("div");
+    g.className = "giostra";
+    for (const c of lista) {
+      const img = document.createElement("img");
+      img.src = c.foto; img.alt = c.nome; img.dataset.id = c.id;
+      img.onclick = () => g.scrollTo({ left: posizione(g, img), behavior: "smooth" });
+      g.append(img);
+    }
+    $("fasce").append(g);
+    const attivo = [...g.children].find(el => el.dataset.id === centrati[nome]) || g.firstChild;
+    g.scrollLeft = posizione(g, attivo);
+    segnaCentro(g, nome);
+    g.onscroll = () => requestAnimationFrame(() => segnaCentro(g, nome));
+  }
+}
+const look = () => visibiliOra().map(([nome]) => capi.find(c => c.id === centrati[nome])).filter(Boolean);
+
+$("casuale").onclick = () => {
+  let g = $("fasce").firstChild, nome;
+  for (; g; g = g.nextSibling) {
+    if (g.className === "capofila") nome = g.firstChild.textContent;
+    if (g.className !== "giostra" || bloccate[nome] || g.children.length < 2) continue;
+    const altri = [...g.children].filter(el => el.dataset.id !== centrati[nome]);
+    const el = altri[Math.floor(Math.random() * altri.length)];
+    g.scrollTo({ left: posizione(g, el), behavior: "smooth" });
+  }
+};
+$("salvaLook").onclick = () => look().length ? apriOutfit(null, look().map(c => c.id)) : avviso("Non ci sono capi da salvare.");
+$("indossaLook").onclick = async () => {
+  const lista = look();
+  if (!lista.length) return avviso("Non ci sono capi da segnare.");
+  if (await indossa(lista)) avviso("Indossato oggi: utilizzo registrato.");
+};
+$("stagioneBtn").onclick = () => menu("Stagione", METEO, $("meteo").value, v => { $("meteo").value = v; disegnaVestimi(); });
+$("soloDisp").onclick = () => { soloDisp = !soloDisp; disegnaVestimi(); };
+for (const [id, v] of [["segVestimi", true], ["segSalvati", false]])
+  $(id).onclick = () => {
+    $("vestimi").hidden = !v;
+    $("salvati").hidden = v;
+    $("segVestimi").classList.toggle("scelto", v);
+    $("segSalvati").classList.toggle("scelto", !v);
+    disegnaVestimi();
+  };
 
 apriDB().then(async d => {
   db = d;
