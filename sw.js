@@ -1,4 +1,4 @@
-const CACHE = "armadio-v6";
+const CACHE = "armadio-v7";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
