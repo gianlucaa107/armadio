@@ -319,6 +319,10 @@ dialog .primaria{background:var(--accent)}
 #testoFotoDesiderio .i{width:40px;height:40px}
 #eliminaDesiderio{width:56px;flex:none}
 a.azione{text-decoration:none}
+/* ---- Etichetta del cesto ---- */
+.badge{padding:3px 8px 3px 6px;gap:3px;font-size:11px;border:1px solid var(--line)}
+.badge .i{width:13px;height:13px;stroke-width:2}
+.capo span.muted{display:block;overflow:hidden;text-overflow:ellipsis}
 /* ---- Meteo ---- */
 .cittaRiga{display:flex;gap:10px;margin-top:10px}
 .cittaRiga .testo{flex:1;min-width:0;background:var(--card)}
@@ -705,12 +709,12 @@ function disegna() {
     const nome = document.createElement("b");
     nome.textContent = c.nome;
     const cat = document.createElement("span");
-    cat.className = "muted"; cat.textContent = c.sottocategoria || c.categoria;
+    cat.className = "muted"; cat.textContent = tutti ? ORDINI[ordine][2](c) : c.sottocategoria || c.categoria;
     info.append(nome, cat);
     b.append(img, info);
     if (!c.disponibile) {
       const s = document.createElement("span");
-      s.className = "badge"; s.innerHTML = ico("lavatrice") + "Da lavare";
+      s.className = "badge"; s.innerHTML = ico("cesto") + "Nel cesto";
       b.append(s);
     }
     b.onclick = () => apriEditor(c);
@@ -997,7 +1001,7 @@ function miniature(lista) {
     const usi = document.createElement("small");
     usi.innerHTML = `Usi: <span class="conta">${Number(c.usi) || 0}</span>`;
     f.append(img, usi);
-    if (!c.disponibile) f.insertAdjacentHTML("beforeend", ico("lavatrice") + "<br>Da lavare");
+    if (!c.disponibile) f.insertAdjacentHTML("beforeend", ico("cesto") + "<br>Nel cesto");
     riga.append(f);
   }
   return riga;
@@ -1374,16 +1378,29 @@ const inFondo = (f, verso) => (a, b) => {
   const x = f(a), y = f(b);
   return x === null || y === null ? (x === null) - (y === null) : (x - y) * verso;
 };
+const quandoOutfit = c => Math.max(0, ...outfits.filter(o => o.capi.includes(c.id)).map(o => o.creato)) || null;
+const utilizzi = c => !c.usi ? "Mai usato" : c.usi === 1 ? "1 utilizzo" : c.usi + " utilizzi";
+function indossatoQuando(c) {
+  if (!c.ultimoUso) return "Mai indossato";
+  const giorno = t => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5), g = giorno(Date.now()) - giorno(c.ultimoUso);
+  return g < 1 ? "Indossato oggi" : g === 1 ? "Indossato ieri" : `${g} giorni fa`;
+}
+const costo = c => haPrezzo(c) ? euro(c.prezzo) : "Senza prezzo";
+const tipoDi = c => c.sottocategoria || c.categoria;
+// Nome, ordine e cosa scrivere sotto ogni capo
 const ORDINI = {
-  recenti: ["Più recenti", (a, b) => b.creato - a.creato],
-  piu: ["Più usati", (a, b) => (b.usi || 0) - (a.usi || 0)],
-  meno: ["Meno usati", (a, b) => (a.usi || 0) - (b.usi || 0)],
-  cpw: ["Costo per utilizzo", inFondo(c => haPrezzo(c) && c.usi > 0 ? c.prezzo / c.usi : null, 1)],
-  prezzo: ["Prezzo", inFondo(c => haPrezzo(c) ? c.prezzo : null, -1)]
+  recenti: ["Aggiunti di recente", (a, b) => b.creato - a.creato, tipoDi],
+  indossati: ["Indossati di recente", inFondo(c => c.ultimoUso || null, -1), indossatoQuando],
+  outfit: ["Negli ultimi outfit salvati", inFondo(quandoOutfit, -1), c => { const n = outfits.filter(o => o.capi.includes(c.id)).length; return n ? `In ${n} outfit` : "In nessun outfit"; }],
+  prezzo: ["Più costosi", inFondo(c => haPrezzo(c) ? c.prezzo : null, -1), costo],
+  economici: ["Meno costosi", inFondo(c => haPrezzo(c) ? c.prezzo : null, 1), costo],
+  piu: ["Più usati", (a, b) => (b.usi || 0) - (a.usi || 0), utilizzi],
+  meno: ["Meno usati", (a, b) => (a.usi || 0) - (b.usi || 0), utilizzi],
+  cpw: ["Costo per utilizzo", inFondo(c => haPrezzo(c) && c.usi > 0 ? c.prezzo / c.usi : null, 1), c => haPrezzo(c) && c.usi > 0 ? euro(c.prezzo / c.usi) + " a uso" : "Non calcolabile"]
 };
 $("vediTutti").onclick = () => vaiArmadio("", true);
 $("indietro").onclick = () => vaiArmadio("");
-$("ordine").onclick = () => menu("Ordina per", Object.entries(ORDINI).map(([k, v]) => [k, v[0]]), ordine, v => { ordine = v; disegna(); });
+$("ordine").onclick = () => menu("Ordina per", Object.entries(ORDINI).map(([k, v]) => [k, v[0]]), ordine, v => { ordine = v; disegna(); scrollTo(0, 0); });
 
 // ---- Animazioni ----
 const attesa = ms => new Promise(ok => setTimeout(ok, ms));
