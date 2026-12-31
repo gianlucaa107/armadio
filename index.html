@@ -293,14 +293,14 @@ dialog .primaria{background:var(--accent)}
 #velo{position:fixed;inset:0;z-index:1;background:var(--bg);will-change:clip-path,opacity}
 #navImpostazioni{z-index:2}
 @keyframes sale{from{opacity:0;transform:translateY(18px)}}
-.arriva .titolo,.arriva #barraArmadio,.arriva .cerca,.arriva #sottofiltri,.arriva #griglia .capo,.arriva #vuoto{animation:sale .5s cubic-bezier(.22,.8,.3,1) backwards}
-.arriva .cerca,.arriva #barraArmadio{animation-delay:.04s}
-.arriva #sottofiltri{animation-delay:.08s}
-.arriva #griglia .capo,.arriva #vuoto{animation-delay:.12s}
-.arriva #griglia .capo:nth-child(2){animation-delay:.16s}
-.arriva #griglia .capo:nth-child(3){animation-delay:.2s}
-.arriva #griglia .capo:nth-child(4){animation-delay:.24s}
-.arriva #griglia .capo:nth-child(n+5){animation-delay:.28s}
+.arriva .titolo,.arriva #barraArmadio,.arriva .cerca,.arriva #sottofiltri,.arriva #griglia .capo,.arriva #vuoto{animation:sale .45s cubic-bezier(.2,.7,.3,1) backwards}
+.arriva .cerca,.arriva #barraArmadio{animation-delay:.02s}
+.arriva #sottofiltri{animation-delay:.04s}
+.arriva #griglia .capo,.arriva #vuoto{animation-delay:.05s}
+.arriva #griglia .capo:nth-child(2){animation-delay:.09s}
+.arriva #griglia .capo:nth-child(3){animation-delay:.13s}
+.arriva #griglia .capo:nth-child(4){animation-delay:.17s}
+.arriva #griglia .capo:nth-child(n+5){animation-delay:.2s}
 .nastro{font-family:"Playwrite",Georgia,serif;font-size:14px;line-height:2.1}
 /* ---- Desideri ---- */
 #desideri h1{font-family:"Playwrite",Georgia,serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:clamp(28px,9.4vw,42px);line-height:1.8;padding:0 48px 0 2px;margin:4px 0 0}
@@ -532,25 +532,25 @@ async function vaiArmadio(categoria, tuttiCapi) {
     const p = v.getBoundingClientRect(), q = el.getBoundingClientRect(), n = x => Math.max(0, x) + "px";
     return `inset(${n(q.top)} ${n(p.width - q.right)} ${n(p.height - q.bottom)} ${n(q.left)} round ${getComputedStyle(el).borderTopLeftRadius})`;
   };
-  const pieno = "inset(0px 0px 0px 0px round 0px)", morbida = "cubic-bezier(.32,.72,.15,1)";
+  const pieno = "inset(0px 0px 0px 0px round 0px)", morbida = "cubic-bezier(.45,.05,.25,1)";
   const muovi = (passi, duration, easing = "ease-out", delay = 0) => v.animate(passi, { duration, easing, delay, fill: "both" });
   try {
     if (entra) {
       muovi([{ opacity: 0 }, { opacity: 1 }], 140);
-      muovi([{ clipPath: ritaglio(origine(categoria)), backgroundColor: "var(--campo)" }, { clipPath: pieno, backgroundColor: "var(--bg)" }], 460, morbida);
+      muovi([{ clipPath: ritaglio(origine(categoria)), backgroundColor: "var(--campo)" }, { clipPath: pieno, backgroundColor: "var(--bg)" }], 430, morbida);
       const icona = origine(categoria).querySelector(".i");
       if (icona) {
         // L'icona accompagna il riquadro verso il centro
         const q = icona.getBoundingClientRect(), i = icona.cloneNode(true), x = innerWidth / 2 - q.left - q.width / 2, y = innerHeight * .42 - q.top - q.height / 2;
         i.style.cssText = `position:absolute;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;color:var(--accent);stroke-width:1.4`;
         v.append(i);
-        i.animate([{ transform: "none", opacity: 1 }, { opacity: .9, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(1.9)`, opacity: 0 }], { duration: 420, easing: morbida, fill: "both" });
+        i.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(1.9)`, opacity: 0 }], { duration: 440, easing: morbida, fill: "both" });
       }
-      await attesa(310);
+      await attesa(335);
       applica();
       anima($("armadio"), "arriva", 900);
-      muovi([{ opacity: 1 }, { opacity: 0 }], 260);
-      await attesa(260);
+      muovi([{ opacity: 1 }, { opacity: 0 }], 200);
+      await attesa(200);
     } else {
       muovi([{ opacity: 0 }, { opacity: 1 }], 170);
       await attesa(170);
