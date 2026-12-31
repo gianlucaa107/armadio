@@ -271,6 +271,29 @@ dialog .primaria{background:var(--accent)}
 .posto{flex:none;width:24px;font-family:"Playwrite",Georgia,serif;color:var(--accent);text-align:center}
 .coppia{display:flex;flex:none}
 .coppia img+img{margin-left:-14px}
+/* ---- Riquadri delle categorie ---- */
+#categorie{gap:8px;--sabbia:#D8C4A0}
+#categorie button{align-items:flex-start;gap:0;padding:12px 14px;border:1px solid var(--sabbia);border-radius:12px}
+#categorie .i{margin:auto}
+@media (prefers-color-scheme:dark){:root:not([data-tema=chiaro]) #categorie{--sabbia:#6B5D47}}
+:root[data-tema=scuro] #categorie{--sabbia:#6B5D47}
+/* ---- Desideri ---- */
+#desideri h1{font-family:"Playwrite",Georgia,serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:clamp(28px,9.4vw,42px);line-height:1.8;padding:0 48px 0 2px;margin:4px 0 0}
+#apriDesideri .i,#tornaArmadio .i{color:var(--accent)}
+#listaDesideri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+#listaDesideri .vuoto{grid-column:1/-1}
+.senzaFoto{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;color:var(--accent);background:var(--campo);border-radius:14px}
+.capo div.senzaFoto{padding:0}
+.senzaFoto .i{width:52px;height:52px;stroke-width:1.3}
+#editorDesiderio{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;padding:calc(env(safe-area-inset-top) + 24px) 0 0;background:rgba(20,14,10,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#editorDesiderio>main{flex:1;min-height:0;width:100%;overflow-y:auto;padding:0 20px;background:var(--bg);border-radius:26px 26px 0 0;animation:sali .34s cubic-bezier(.2,.8,.2,1)}
+#editorDesiderio.chiude{pointer-events:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .22s}
+#editorDesiderio.chiude>main{animation:scende .24s ease-in both}
+#titoloDesiderio{order:-1;flex:1;font-family:"Playwrite",Georgia,serif;font-size:clamp(25px,7.6vw,34px);font-weight:400;font-synthesis:none;line-height:1.9;text-transform:lowercase}
+#testoFotoDesiderio{display:flex;flex-direction:column;align-items:center;gap:8px}
+#testoFotoDesiderio .i{width:40px;height:40px}
+#eliminaDesiderio{width:56px;flex:none}
+a.azione{text-decoration:none}
 </style>
 </head>
 <body>
@@ -283,18 +306,26 @@ dialog .primaria{background:var(--accent)}
   <p class="logo">worn</p>
   <div class="filo"></div>
 </div></div>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-foglia" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-neve" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol><symbol id="i-fiore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M10 10C6 4 11 1 12 5c1-4 6-1 2 5 7-1 7 5 2 4 4 3-1 7-4 1-3 6-8 2-4-1-5 1-5-5 2-4z"/></symbol><symbol id="i-freccia" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chiuso" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-aperto" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol><symbol id="i-r2" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol><symbol id="i-r3" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-r4" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-foglia" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-neve" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol><symbol id="i-fiore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M10 10C6 4 11 1 12 5c1-4 6-1 2 5 7-1 7 5 2 4 4 3-1 7-4 1-3 6-8 2-4-1-5 1-5-5 2-4z"/></symbol><symbol id="i-freccia" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chiuso" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-aperto" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol><symbol id="i-r2" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol><symbol id="i-r3" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-r4" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
 <main id="armadio">
   <h1>Il Mio Armadio</h1>
   <p id="oggi"></p>
   <p class="muted" id="conteggio"></p>
-  <div class="barretta"><button class="chip" id="vediTutti">Vedi tutti</button><button class="trigger" id="ordine" hidden></button></div>
+  <div class="barretta"><button class="chip" id="vediTutti">Vedi tutti</button><button class="chip" id="apriDesideri"><svg class="i" aria-hidden="true"><use href="#i-cuore"/></svg>Desideri</button><button class="trigger" id="ordine" hidden></button></div>
   <div class="cerca"><svg class="i" aria-hidden="true"><use href="#i-cerca"/></svg><input type="search" class="campo" id="cerca" placeholder="Cerca per nome, tipo o colore" aria-label="Cerca"></div>
   <div class="filtri" id="filtri"></div>
   <div class="filtri" id="sottofiltri"></div>
   <div id="categorie"></div>
   <div id="griglia"></div>
   <div id="vuoto" class="vuoto" hidden><svg class="i" aria-hidden="true"><use href="#i-maglia"/></svg><p>L’armadio è vuoto.</p><p class="muted">Tocca + per aggiungere il primo capo.</p></div>
+</main>
+
+<main id="desideri" hidden>
+  <h1>Desideri</h1>
+  <p class="muted" id="contoDesideri"></p>
+  <div class="barretta"><button class="chip" id="tornaArmadio"><svg class="i" aria-hidden="true"><use href="#i-indietro"/></svg>Armadio</button></div>
+  <button class="azione primaria" id="nuovoDesiderio"><svg class="i" aria-hidden="true"><use href="#i-piu"/></svg>Nuovo desiderio</button>
+  <div id="listaDesideri"></div>
 </main>
 
 <main id="outfit" hidden>
@@ -343,6 +374,20 @@ dialog .primaria{background:var(--accent)}
   <span class="eti">Stato</span><div class="duo" id="stati"></div><span id="testoStato" class="nascosto"></span><input type="checkbox" id="disponibile" class="nascosto">
   <div id="utilizzo"><div class="gruppo"><div class="blocco" id="infoUso"></div></div><button class="azione" id="indossato"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Indossato oggi</button></div>
   <div class="piede"><button class="azione rosso" id="elimina" aria-label="Elimina capo"><svg class="i" aria-hidden="true"><use href="#i-cestino"/></svg></button><button class="azione primaria" id="salva2">Salva capo</button></div>
+</main>
+</div>
+
+<div id="editorDesiderio" hidden>
+<main><div class="maniglia"></div>
+  <div class="testa"><button class="chiudi" id="annullaDesiderio" aria-label="Chiudi"><svg class="i" aria-hidden="true"><use href="#i-chiudi"/></svg></button><b id="titoloDesiderio"></b></div>
+  <label class="foto"><img id="anteprimaDesiderio" alt="Foto del desiderio" hidden><span id="testoFotoDesiderio"><svg class="i" aria-hidden="true"><use href="#i-foto"/></svg>Foto facoltativa</span><input type="file" id="fotoDesiderio" accept="image/*"></label>
+  <span class="eti">Nome</span><input class="testo" id="nomeDesiderio" placeholder="Es. Cappotto cammello" maxlength="60" aria-label="Nome">
+  <span class="eti">Categoria</span><div class="scelte" id="categoriaDesiderio"></div>
+  <span class="eti">Prezzo</span><div class="soldi testo"><b>€</b><input class="testo" inputmode="decimal" id="prezzoDesiderio" placeholder="Facoltativo" aria-label="Prezzo in euro"></div>
+  <span class="eti">Link</span><input class="testo" type="url" inputmode="url" id="linkDesiderio" placeholder="Facoltativo, incolla il sito" autocapitalize="off" autocomplete="off" aria-label="Link">
+  <a class="azione" id="vaiLink" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Apri il sito</a>
+  <button class="azione" id="comprato"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>L’ho comprato</button>
+  <div class="piede"><button class="azione rosso" id="eliminaDesiderio" aria-label="Elimina desiderio"><svg class="i" aria-hidden="true"><use href="#i-cestino"/></svg></button><button class="azione primaria" id="salvaDesiderio">Salva desiderio</button></div>
 </main>
 </div>
 
@@ -453,15 +498,15 @@ function riempiTipi(scelto) {
   for (const t of TIPI[$("categoria").value] || []) menu.add(new Option(t, t));
   menu.value = scelto || "";
 }
-let db, capi = [], corrente = null, foto = "", daImportare = [], outfits = [], outfitImportati = null, preferenzeImportate = null, caricamentoFoto = false;
+let db, capi = [], corrente = null, foto = "", daImportare = [], outfits = [], outfitImportati = null, preferenzeImportate = null, desideriImportati = null, caricamentoFoto = false;
 
-function apriDB() {
+function apriDB(nome = "armadio", versione = 2, archivi = ["capi", "outfit"]) {
   return new Promise((ok, ko) => {
     let scaduto = false;
     const attesa = setTimeout(() => { scaduto = true; ko(new DOMException("", "TimeoutError")); }, 6000);
-    const r = indexedDB.open("armadio", 2);
+    const r = indexedDB.open(nome, versione);
     r.onupgradeneeded = () => {
-      for (const n of ["capi", "outfit"])
+      for (const n of archivi)
         if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" });
     };
     r.onsuccess = () => {
@@ -539,7 +584,10 @@ async function mostraCapi() {
   disegnaVestimi();
   disegnaTorneo();
   disegnaOggi();
-  $("riepilogo").textContent = `In archivio: ${capi.length} ${capi.length === 1 ? "capo" : "capi"} e ${outfits.length} outfit, salvati solo su questo telefono.`;
+  scriviRiepilogo();
+}
+function scriviRiepilogo() {
+  $("riepilogo").textContent = `In archivio: ${capi.length} ${capi.length === 1 ? "capo" : "capi"}, ${outfits.length} outfit e ${desideri.length} ${desideri.length === 1 ? "desiderio" : "desideri"}, salvati solo su questo telefono.`;
 }
 function disegna() {
   mostraFiltri();
@@ -548,6 +596,7 @@ function disegna() {
   if (tutti) visibili.sort(ORDINI[ordine][1]);
   $("vediTutti").textContent = tutti ? "‹ Torna alle cartelle" : "Vedi tutti";
   $("ordine").hidden = !tutti;
+  $("apriDesideri").hidden = tutti;
   $("ordine").innerHTML = `<small>Ordina</small>${ORDINI[ordine][0]}${ico("freccia")}`;
   $("griglia").textContent = "";
   for (const c of visibili) {
@@ -589,21 +638,23 @@ function testoStato() {
   $("testoStato").innerHTML = ico(si ? "ok" : "lavatrice") + (si ? "Disponibile" : "Nel cesto dei panni");
 }
 let schedaAperta = 0;
-function apriEditor(c) {
+function apriEditor(c, d) {
   schedaAperta++;
+  origine = d || null;
   corrente = c;
-  foto = c ? c.foto : "";
+  foto = c ? c.foto : d ? d.foto : "";
   altroColore = false;
   $("titoloEditor").textContent = c ? "Modifica capo" : "Nuovo capo";
-  $("nome").value = c ? c.nome : "";
-  $("categoria").value = c ? c.categoria : filtro || "Maglie";
-  riempiTipi(c ? c.sottocategoria : sottofiltro);
+  $("nome").value = c ? c.nome : d ? d.nome : "";
+  $("categoria").value = c ? c.categoria : d && TIPI[d.categoria] ? d.categoria : filtro || "Maglie";
+  riempiTipi(c ? c.sottocategoria : d ? "" : sottofiltro);
   $("colore").value = c ? c.colore : "";
   mostraStagioni(c ? stagioniDi(c) : []);
   $("disponibile").checked = c ? c.disponibile : true;
   $("foto").value = "";
   $("elimina").hidden = !c;
-  $("prezzo").value = c && c.prezzo != null ? String(c.prezzo).replace(".", ",") : "";
+  const pagato = (c || d || {}).prezzo;
+  $("prezzo").value = pagato != null ? String(pagato).replace(".", ",") : "";
   mostraUso();
   testoStato(); mostraFoto();
   apriPannello("editor");
@@ -668,12 +719,19 @@ async function salva() {
     ultimoUso: corrente ? corrente.ultimoUso || null : null,
     tinta: corrente && corrente.foto === foto ? corrente.tinta || null : null
   };
-  const scheda = schedaAperta, nelCesto = !capo.disponibile && (!corrente || corrente.disponibile);
+  const comprato = origine, scheda = schedaAperta, nelCesto = !capo.disponibile && (!corrente || corrente.disponibile);
   try {
     // Se il colore non si legge, il capo si salva lo stesso
     if (!capo.tinta) capo.tinta = await estraiTinta(capo.foto).catch(() => null);
     await scrivi(s => s.put(capo));
     $("toast").hidden = true;
+    if (comprato) {
+      try {
+        await archivioDesideri("readwrite", s => s.delete(comprato.id));
+        await mostraDesideri();
+        avviso("Fatto: ora è nel tuo armadio.");
+      } catch { avviso("Il capo è salvato, ma non riesco a toglierlo dai desideri."); }
+    }
     await aggiorna();
     await spunta($("salva2"));
     if (scheda === schedaAperta) {
@@ -705,10 +763,11 @@ $("elimina").onclick = async () => {
 };
 
 function pagina(nome) {
-  for (const [id, bottone] of [["armadio", "navArmadio"], ["outfit", "navOutfit"], ["impostazioni", "navImpostazioni"], ["cesto", "navCesto"], ["stat", "navStat"]]) {
+  for (const [id, bottone] of [["armadio", "navArmadio"], ["outfit", "navOutfit"], ["impostazioni", "navImpostazioni"], ["cesto", "navCesto"], ["stat", "navStat"], ["desideri", "apriDesideri"]]) {
     $(id).hidden = nome !== id;
     $(bottone).classList.toggle("attivo", nome === id);
   }
+  if (nome === "desideri") $("navArmadio").classList.add("attivo");
   $("navImpostazioni").innerHTML = ico(nome === "impostazioni" ? "chiudi" : "ingranaggio");
   $("navImpostazioni").setAttribute("aria-label", nome === "impostazioni" ? "Chiudi impostazioni" : "Impostazioni");
   if (nome === "outfit") { disegnaVestimi(); disegnaTorneo(); }
@@ -722,7 +781,7 @@ $("navOutfit").onclick = () => pagina("outfit");
 let precedente = "armadio";
 $("navImpostazioni").onclick = () => {
   if (!$("impostazioni").hidden) return pagina(precedente);
-  precedente = ["armadio", "outfit", "cesto", "stat"].find(x => !$(x).hidden) || "armadio";
+  precedente = ["armadio", "outfit", "cesto", "stat", "desideri"].find(x => !$(x).hidden) || "armadio";
   pagina("impostazioni");
 };
 $("navCesto").onclick = () => pagina("cesto");
@@ -743,8 +802,8 @@ function scarica(file) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 $("esporta").onclick = async () => {
-  if (!capi.length) return avviso("Non ci sono ancora capi da esportare.");
-  const testo = JSON.stringify({ app: "il-mio-armadio", versione: 2, capi, outfit: outfits, ...(preferenze.sfide ? { preferenze } : {}) });
+  if (!capi.length && !desideri.length) return avviso("Non ci sono ancora capi da esportare.");
+  const testo = JSON.stringify({ app: "il-mio-armadio", versione: 2, capi, outfit: outfits, ...(preferenze.sfide ? { preferenze } : {}), ...(desideri.length ? { desideri } : {}) });
   const d = new Date();
   const data = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   const file = new File([testo], `armadio-backup-${data}.json`, { type: "application/json" });
@@ -763,7 +822,7 @@ $("fileBackup").onchange = async e => {
   if (!file) return;
   try {
     const dati = JSON.parse(await file.text());
-    if (dati.app !== "il-mio-armadio" || !Array.isArray(dati.capi) || !dati.capi.length) throw 0;
+    if (dati.app !== "il-mio-armadio" || !Array.isArray(dati.capi) || !(dati.capi.length || (Array.isArray(dati.desideri) && dati.desideri.length))) throw 0;
     daImportare = dati.capi.map(c => {
       if (!c || !testoValido(c.id) || !testoValido(c.foto).startsWith("data:image/")) throw 0;
       return {
@@ -782,7 +841,16 @@ $("fileBackup").onchange = async e => {
       return { id: o.id, nome: testoValido(o.nome), creato: Number(o.creato) || Date.now(), capi: o.capi.filter(testoValido) };
     }) : null;
     preferenzeImportate = dati.preferenze ? pulisciPreferenze(dati.preferenze) : null;
-    $("testoScelta").textContent = `Capi nel backup: ${daImportare.length}. Capi sul telefono: ${capi.length}. Outfit nel backup: ${outfitImportati ? outfitImportati.length : 0}. “Unisci” aggiunge i nuovi e aggiorna quelli uguali con la versione del backup. “Sostituisci tutto” cancella i capi attuali (e gli outfit, se il backup ne contiene).`;
+    desideriImportati = Array.isArray(dati.desideri) ? dati.desideri.map(d => {
+      if (!d || !testoValido(d.id)) throw 0;
+      return {
+        id: d.id, creato: Number(d.creato) || Date.now(), nome: testoValido(d.nome), categoria: testoValido(d.categoria),
+        foto: testoValido(d.foto).startsWith("data:image/") ? d.foto : "",
+        prezzo: typeof d.prezzo === "number" && d.prezzo >= 0 ? d.prezzo : null,
+        link: pulisciLink(testoValido(d.link)) || ""
+      };
+    }) : null;
+    $("testoScelta").textContent = `Capi nel backup: ${daImportare.length}. Capi sul telefono: ${capi.length}. Outfit nel backup: ${outfitImportati ? outfitImportati.length : 0}. Desideri nel backup: ${desideriImportati ? desideriImportati.length : 0}. “Unisci” aggiunge i nuovi e aggiorna quelli uguali con la versione del backup. “Sostituisci tutto” cancella i capi attuali (e anche outfit e desideri, se il backup ne contiene).`;
     $("scelta").showModal();
   } catch { avviso("Questo file non è un backup valido dell’armadio."); }
 };
@@ -791,7 +859,8 @@ async function importa(sostituisci) {
   if (sostituisci && !await chiedi("Confermi? I capi presenti ora verranno sostituiti.")) return;
   try {
     await scrivi((s, o) => {
-      if (sostituisci) {
+      // Un backup di soli desideri non svuota l'armadio
+      if (sostituisci && daImportare.length) {
         s.clear();
         if (outfitImportati) o.clear();
       }
@@ -801,7 +870,15 @@ async function importa(sostituisci) {
     unisciPreferenze(preferenzeImportate, sostituisci);
     await aggiorna();
     pagina("armadio");
-    avviso("Backup importato.");
+    let messaggio = "Backup importato.";
+    if (desideriImportati) try {
+      await archivioDesideri("readwrite", s => {
+        if (sostituisci) s.clear();
+        desideriImportati.forEach(d => s.put(d));
+      });
+      await mostraDesideri();
+    } catch { messaggio = "Capi e outfit importati, ma non i desideri. Riprova."; }
+    avviso(messaggio);
     recuperaTinte();
   } catch (e) { avvisoErrore("Importazione non riuscita: i tuoi capi non sono stati modificati.", e); }
   daImportare = [];
@@ -947,8 +1024,8 @@ $("eliminaOutfit").onclick = async () => {
 const euro = n => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 const haPrezzo = c => typeof c.prezzo === "number";
 const cpw = c => haPrezzo(c) && c.usi > 0 ? " · Costo per utilizzo " + euro(c.prezzo / c.usi) : "";
-function leggiPrezzo() {
-  const t = $("prezzo").value.replace("€", "").trim().replace(",", ".");
+function leggiPrezzo(id = "prezzo") {
+  const t = $(id).value.replace("€", "").trim().replace(",", ".");
   if (!t) return null;
   const n = Number(t);
   return n >= 0 && n < 1e7 ? n : NaN;
@@ -1771,6 +1848,143 @@ $("condividiCard").onclick = async () => {
   } else scarica(file);
 };
 
+// ---- Desideri ----
+// Archivio separato: quello di capi e outfit non cambia
+let desideri = [], desiderio = null, fotoDesiderio = "", categoriaDesiderio = "", schedaDesiderio = 0, origine = null;
+async function archivioDesideri(modo, azione) {
+  const d = await apriDB("armadio-desideri", 1, ["desideri"]);
+  try {
+    return await new Promise((ok, ko) => {
+      const t = d.transaction("desideri", modo), r = azione(t.objectStore("desideri"));
+      t.oncomplete = () => ok(r && r.result);
+      t.onerror = e => ko(e.target.error || t.error);
+      t.onabort = () => ko(t.error);
+    });
+  } finally { d.close(); }
+}
+async function mostraDesideri() {
+  desideri = (await archivioDesideri("readonly", s => s.getAll())).sort((a, b) => b.creato - a.creato);
+  disegnaDesideri();
+}
+function pulisciLink(testo) {
+  const t = testo.trim(), trovato = t.match(/https?:\/\/\S+/i);
+  if (!t) return "";
+  try {
+    const u = new URL(trovato ? trovato[0] : "https://" + t);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : null;
+  } catch { return null; }
+}
+function disegnaDesideri() {
+  const prezzati = desideri.filter(haPrezzo);
+  $("contoDesideri").textContent = desideri.length ? `Desideri: ${desideri.length}` + (prezzati.length ? ` · Totale ${euro(prezzati.reduce((t, d) => t + d.prezzo, 0))}` : "") : "";
+  scriviRiepilogo();
+  const box = $("listaDesideri");
+  box.textContent = "";
+  if (!desideri.length) {
+    box.innerHTML = `<div class="vuoto">${ico("cuore")}<p>Nessun desiderio</p><p class="muted">Segna qui i capi che vorresti comprare.</p></div>`;
+    return;
+  }
+  for (const d of desideri) {
+    const b = document.createElement("button"), info = document.createElement("div"), nome = document.createElement("b"), sotto = document.createElement("span");
+    b.className = "capo";
+    b.dataset.id = d.id;
+    if (d.foto) {
+      const img = document.createElement("img");
+      img.src = d.foto; img.alt = ""; img.loading = "lazy";
+      b.append(img);
+    } else b.insertAdjacentHTML("beforeend", `<div class="senzaFoto">${ico(ICONE[d.categoria] || "cuore")}</div>`);
+    nome.textContent = d.nome;
+    sotto.className = "muted";
+    sotto.textContent = haPrezzo(d) ? euro(d.prezzo) : d.categoria;
+    info.append(nome, sotto);
+    b.append(info);
+    b.onclick = () => apriDesiderio(d);
+    box.append(b);
+  }
+}
+function categorieDesiderio() {
+  $("categoriaDesiderio").textContent = "";
+  for (const c of Object.keys(TIPI))
+    chip("categoriaDesiderio", c, c === categoriaDesiderio, () => { categoriaDesiderio = c; categorieDesiderio(); }, ICONE[c]);
+}
+function mostraFotoDesiderio() {
+  $("anteprimaDesiderio").hidden = !fotoDesiderio;
+  $("testoFotoDesiderio").hidden = !!fotoDesiderio;
+  if (fotoDesiderio) $("anteprimaDesiderio").src = fotoDesiderio;
+}
+function apriDesiderio(d) {
+  schedaDesiderio++;
+  desiderio = d;
+  fotoDesiderio = d ? d.foto : "";
+  categoriaDesiderio = d && TIPI[d.categoria] ? d.categoria : "Maglie";
+  $("titoloDesiderio").textContent = d ? "Modifica" : "Desiderio";
+  $("nomeDesiderio").value = d ? d.nome : "";
+  $("prezzoDesiderio").value = d && haPrezzo(d) ? String(d.prezzo).replace(".", ",") : "";
+  $("linkDesiderio").value = d ? d.link : "";
+  $("fotoDesiderio").value = "";
+  $("vaiLink").hidden = !d || !d.link;
+  if (d && d.link) $("vaiLink").href = d.link;
+  $("comprato").hidden = $("eliminaDesiderio").hidden = !d;
+  categorieDesiderio();
+  mostraFotoDesiderio();
+  apriPannello("editorDesiderio");
+  $("editorDesiderio").firstElementChild.scrollTop = 0;
+}
+const chiudiDesiderio = () => chiudiPannello("editorDesiderio");
+let salvandoDesiderio = false, preparandoFoto = false;
+$("fotoDesiderio").onchange = async e => {
+  const file = e.target.files[0], scheda = schedaDesiderio;
+  if (!file) return;
+  preparandoFoto = true;
+  try {
+    const nuova = await comprimi(file);
+    if (scheda === schedaDesiderio) { fotoDesiderio = nuova; mostraFotoDesiderio(); }
+  } catch { avviso("Non riesco a leggere questa foto. Scegline un’altra."); }
+  preparandoFoto = false;
+};
+$("salvaDesiderio").onclick = async () => {
+  if (salvandoDesiderio) return;
+  if (preparandoFoto) return avviso("Aspetta un attimo, sto preparando la foto.");
+  const nome = $("nomeDesiderio").value.trim(), prezzo = leggiPrezzo("prezzoDesiderio"), link = pulisciLink($("linkDesiderio").value);
+  if (!nome) return avviso("Scrivi il nome del desiderio.");
+  if (Number.isNaN(prezzo)) return avviso("Il prezzo non è valido. Scrivi per esempio 29,90.");
+  if (link === null) return avviso("Il link non è valido. Copialo di nuovo dal sito.");
+  salvandoDesiderio = true;
+  const scheda = schedaDesiderio, nuovo = {
+    id: desiderio ? desiderio.id : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    creato: desiderio ? desiderio.creato : Date.now(),
+    nome, foto: fotoDesiderio, categoria: categoriaDesiderio, prezzo, link
+  };
+  try {
+    await archivioDesideri("readwrite", s => s.put(nuovo));
+    await mostraDesideri();
+    await spunta($("salvaDesiderio"));
+    if (scheda === schedaDesiderio) chiudiDesiderio();
+    anima(document.querySelector(`#listaDesideri [data-id="${CSS.escape(nuovo.id)}"]`), "entraCapo");
+  } catch (e) { avvisoErrore("Salvataggio non riuscito.", e); }
+  salvandoDesiderio = false;
+};
+$("eliminaDesiderio").onclick = async () => {
+  const d = desiderio;
+  if (!await chiedi("Vuoi eliminare questo desiderio?")) return;
+  try {
+    await archivioDesideri("readwrite", s => s.delete(d.id));
+    await mostraDesideri();
+    chiudiDesiderio();
+  } catch (e) { avvisoErrore("Eliminazione non riuscita.", e); }
+};
+// Apre la scheda del capo già compilata: il desiderio sparisce solo dopo il salvataggio
+$("comprato").onclick = () => {
+  const d = desiderio;
+  chiudiDesiderio();
+  apriEditor(null, d);
+  avviso("Completa la scheda e salva: passerà nell’armadio.");
+};
+$("annullaDesiderio").onclick = chiudiDesiderio;
+$("nuovoDesiderio").onclick = () => apriDesiderio(null);
+$("apriDesideri").onclick = () => pagina("desideri");
+$("tornaArmadio").onclick = () => pagina("armadio");
+
 // ---- Vestimi ----
 const FASCE = [["Giubbotti", ["Giubbotti"]], ["Sopra", ["Maglie", "Felpe"]], ["Pantaloni", ["Pantaloni"]], ["Scarpe", ["Scarpe"]]];
 const METEO = [["Primavera", "Primavera", "fiore"], ["Estate", "Estate", "sole"], ["Autunno", "Autunno", "foglia"], ["Inverno", "Inverno", "neve"], ["Tutte", "Tutte", "griglia"]];
@@ -1880,6 +2094,7 @@ connetti().then(async () => {
   // Chiede al sistema di non cancellare i dati
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   setTimeout(recuperaTinte, 2500);
+  mostraDesideri().catch(e => avvisoErrore("Non riesco ad aprire i desideri.", e));
 }).catch(e => {
   chiudiSplash();
   avvisoErrore("Non riesco ad aprire l’archivio.", e);

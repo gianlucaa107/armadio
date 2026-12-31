@@ -15,6 +15,7 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 
 - Armadio: riquadri per categoria, ricerca, "Vedi tutti" con ordinamento
 - Aggiungi/modifica capo
+- Desideri: lista dei capi da comprare; "L'ho comprato" apre la scheda del capo già compilata
 - Riga del giorno sotto il titolo (data e frase calcolata in locale)
 - Outfit: "Vestimi" (caroselli con lucchetti), "Salvati" e "A o B?" (mini-torneo); "Crea card" genera l'immagine
 - Cesto, Statistiche (combinazioni, Color DNA), Impostazioni (tema, backup), splash animata
@@ -39,3 +40,4 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Campo facoltativo `tinta` dei capi (`{nome, hex}`): colore letto dalla foto; se manca, `recuperaTinte()` lo calcola dopo l'avvio.
 - Punteggi di "A o B?" in localStorage (`preferenze`) e, facoltativi, nel backup (`preferenze`).
 - Il sito pubblicato è https://gianlucaa107.github.io/armadio/
+- Desideri in un database separato (`armadio-desideri`, versione 1, archivio `desideri`) e, facoltativi, nel backup (`desideri`).
