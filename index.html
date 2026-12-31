@@ -35,7 +35,7 @@ body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
 button,input,select{font-family:inherit}
 [hidden]{display:none!important}
 .i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-main{max-width:700px;margin:auto;padding:20px;animation:entra .28s ease-out}
+main{max-width:700px;margin:auto;padding:20px;animation:entra .4s cubic-bezier(.22,.8,.3,1)}
 h1{font-size:34px;font-weight:700;letter-spacing:-.025em;margin:12px 0 6px}
 .muted{color:var(--muted);font-size:15px}
 button{transition:transform .15s,background-color .2s,color .2s;cursor:pointer}
@@ -234,7 +234,7 @@ dialog .primaria{background:var(--accent)}
 #oggi b::first-letter{text-transform:uppercase}
 #oggi span{display:block;color:var(--muted)}
 #oggi.cambia{animation:entra .4s ease-out}
-#categorie{min-height:calc(100vh - 368px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#categorie{min-height:calc(100vh - 376px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 /* ---- Combinazioni e Color DNA ---- */
 .conto{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin:12px 0;text-align:center;color:var(--muted);font-size:13px}
 .conto b{display:block;font-size:22px;color:var(--text)}
@@ -289,7 +289,19 @@ dialog .primaria{background:var(--accent)}
 .nastro i{display:inline-block;width:5px;height:5px;margin:0 14px;border-radius:50%;background:var(--accent);vertical-align:middle}
 @keyframes scorri{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.nastro{overflow-x:auto}}
-#armadio.cambia{animation:entra .3s ease-out}
+/* Apertura e chiusura delle categorie */
+#velo{position:fixed;inset:0;z-index:1;background:var(--bg);will-change:clip-path,opacity}
+#navImpostazioni{z-index:2}
+@keyframes sale{from{opacity:0;transform:translateY(18px)}}
+.arriva .titolo,.arriva #barraArmadio,.arriva .cerca,.arriva #sottofiltri,.arriva #griglia .capo,.arriva #vuoto{animation:sale .5s cubic-bezier(.22,.8,.3,1) backwards}
+.arriva .cerca,.arriva #barraArmadio{animation-delay:.04s}
+.arriva #sottofiltri{animation-delay:.08s}
+.arriva #griglia .capo,.arriva #vuoto{animation-delay:.12s}
+.arriva #griglia .capo:nth-child(2){animation-delay:.16s}
+.arriva #griglia .capo:nth-child(3){animation-delay:.2s}
+.arriva #griglia .capo:nth-child(4){animation-delay:.24s}
+.arriva #griglia .capo:nth-child(n+5){animation-delay:.28s}
+.nastro{font-family:"Playwrite",Georgia,serif;font-size:14px;line-height:2.1}
 /* ---- Desideri ---- */
 #desideri h1{font-family:"Playwrite",Georgia,serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:clamp(28px,9.4vw,42px);line-height:1.8;padding:0 48px 0 2px;margin:4px 0 0}
 #apriDesideri .i,#tornaArmadio .i{color:var(--accent)}
@@ -491,14 +503,63 @@ function mostraFiltri() {
   $("sottofiltri").scrollLeft = posizione;
 }
 // Entra in una schermata dell'armadio, o torna alla prima
-function vaiArmadio(categoria, tuttiCapi) {
-  filtro = categoria;
-  tutti = !!tuttiCapi;
-  sottofiltro = "";
-  $("cerca").value = "";
-  disegna();
-  scrollTo(0, 0);
-  anima($("armadio"), "cambia", 400);
+let velo = null, scorsoHome = 0;
+async function vaiArmadio(categoria, tuttiCapi) {
+  if (velo) {
+    // Un tocco veloce non va perso: interrompe la fine dell'animazione
+    if (!velo.pronto) return;
+    velo.remove();
+    velo = null;
+  }
+  const entra = !!(categoria || tuttiCapi), eraDentro = !!filtro || tutti, uscita = filtro;
+  const applica = () => {
+    filtro = categoria;
+    tutti = !!tuttiCapi;
+    sottofiltro = "";
+    $("cerca").value = "";
+    disegna();
+    if (!$("armadio").hidden) scrollTo(0, entra ? 0 : scorsoHome);
+    if (velo) velo.pronto = true;
+  };
+  if (entra && !eraDentro) scorsoHome = scrollY;
+  if (entra === eraDentro || pocoMoto() || !document.body.animate) return applica();
+  // Il riquadro toccato si allarga a tutto schermo; tornando indietro si richiude
+  const origine = nome => nome ? document.querySelector(`#categorie [data-categoria="${CSS.escape(nome)}"]`) : $("vediTutti");
+  const v = velo = document.createElement("div");
+  v.id = "velo";
+  document.body.append(v);
+  const ritaglio = el => {
+    const p = v.getBoundingClientRect(), q = el.getBoundingClientRect(), n = x => Math.max(0, x) + "px";
+    return `inset(${n(q.top)} ${n(p.width - q.right)} ${n(p.height - q.bottom)} ${n(q.left)} round ${getComputedStyle(el).borderTopLeftRadius})`;
+  };
+  const pieno = "inset(0px 0px 0px 0px round 0px)", morbida = "cubic-bezier(.32,.72,.15,1)";
+  const muovi = (passi, duration, easing = "ease-out", delay = 0) => v.animate(passi, { duration, easing, delay, fill: "both" });
+  try {
+    if (entra) {
+      muovi([{ opacity: 0 }, { opacity: 1 }], 140);
+      muovi([{ clipPath: ritaglio(origine(categoria)), backgroundColor: "var(--campo)" }, { clipPath: pieno, backgroundColor: "var(--bg)" }], 460, morbida);
+      const icona = origine(categoria).querySelector(".i");
+      if (icona) {
+        // L'icona accompagna il riquadro verso il centro
+        const q = icona.getBoundingClientRect(), i = icona.cloneNode(true), x = innerWidth / 2 - q.left - q.width / 2, y = innerHeight * .42 - q.top - q.height / 2;
+        i.style.cssText = `position:absolute;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;color:var(--accent);stroke-width:1.4`;
+        v.append(i);
+        i.animate([{ transform: "none", opacity: 1 }, { opacity: .9, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(1.9)`, opacity: 0 }], { duration: 420, easing: morbida, fill: "both" });
+      }
+      await attesa(310);
+      applica();
+      anima($("armadio"), "arriva", 900);
+      muovi([{ opacity: 1 }, { opacity: 0 }], 260);
+      await attesa(260);
+    } else {
+      muovi([{ opacity: 0 }, { opacity: 1 }], 170);
+      await attesa(170);
+      applica();
+      muovi([{ clipPath: pieno, backgroundColor: "var(--bg)" }, { clipPath: ritaglio(origine(uscita)), backgroundColor: "var(--campo)" }], 440, morbida);
+      v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 250, easing: "ease-in", fill: "forwards" });
+      await attesa(450);
+    }
+  } finally { v.remove(); if (velo === v) velo = null; }
 }
 function mostraCategorie(inHome) {
   $("categorie").hidden = !inHome;
@@ -777,6 +838,7 @@ $("elimina").onclick = async () => {
 };
 
 function pagina(nome) {
+  if (velo) velo.remove();
   for (const [id, bottone] of [["armadio", "navArmadio"], ["outfit", "navOutfit"], ["impostazioni", "navImpostazioni"], ["cesto", "navCesto"], ["stat", "navStat"], ["desideri", "apriDesideri"]]) {
     $(id).hidden = nome !== id;
     $(bottone).classList.toggle("attivo", nome === id);
