@@ -16,13 +16,14 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Armadio: riquadri per categoria, ricerca, "Vedi tutti" con ordinamento
 - Aggiungi/modifica capo
 - Desideri: lista dei capi da comprare; "L'ho comprato" apre la scheda del capo già compilata
-- Riga del giorno (data e scritta scorrevole con frasi calcolate in locale, senza meteo) solo nella prima schermata: dentro una categoria o in "Vedi tutti" restano solo titolo e capi
+- Riga del giorno (data e scritta scorrevole con frasi calcolate in locale, più il meteo se c'è una città) solo nella prima schermata: dentro una categoria o in "Vedi tutti" restano solo titolo e capi
 - Outfit: "Vestimi" (caroselli con lucchetti), "Salvati" e "A o B?" (mini-torneo); "Crea card" genera l'immagine
-- Cesto, Statistiche (combinazioni, Color DNA), Impostazioni (tema, backup), splash animata
+- Cesto, Statistiche (combinazioni, Color DNA), Impostazioni (tema, meteo, backup), splash animata
 
 ## Regole da rispettare sempre
 
 - Tutto locale e offline: nessuna libreria o server esterno.
+  Unica eccezione, approvata dall'utente: il meteo di Open-Meteo, solo se ha scelto una città. Mai inviare capi, foto o altri dati.
 - Non rompere IndexedDB (`armadio`, versione 2, archivi `capi` e `outfit`) né il formato del backup JSON.
 - Non perdere i dati già salvati.
 - Stile crema/bordeaux (chiaro) e antracite/rosa antico (scuro), icone SVG, font Playwrite su titoli, splash e scritta scorrevole.
@@ -41,3 +42,4 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Punteggi di "A o B?" in localStorage (`preferenze`) e, facoltativi, nel backup (`preferenze`).
 - Il sito pubblicato è https://gianlucaa107.github.io/armadio/
 - Desideri in un database separato (`armadio-desideri`, versione 1, archivio `desideri`) e, facoltativi, nel backup (`desideri`).
+- Meteo in localStorage: `citta` (nome e coordinate arrotondate) e `previsione` (dati del giorno). Non entrano nel backup. Senza internet la frase non compare.

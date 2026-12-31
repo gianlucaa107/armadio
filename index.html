@@ -319,6 +319,17 @@ dialog .primaria{background:var(--accent)}
 #testoFotoDesiderio .i{width:40px;height:40px}
 #eliminaDesiderio{width:56px;flex:none}
 a.azione{text-decoration:none}
+/* ---- Meteo ---- */
+.cittaRiga{display:flex;gap:10px;margin-top:10px}
+.cittaRiga .testo{flex:1;min-width:0;background:var(--card)}
+.cittaRiga .chip{min-height:50px;border-radius:14px}
+#cittaScelta{margin-top:10px}
+#cittaScelta small{display:block;color:var(--muted);font-size:13px}
+#risultatiCitta .voce{padding:0 16px}
+#risultatiCitta .voce:last-child{border:0}
+#risultatiCitta small{color:var(--muted);font-size:13px}
+#notaMeteo{margin-top:8px;font-size:13px}
+#notaMeteo a{color:inherit}
 </style>
 </head>
 <body>
@@ -378,6 +389,11 @@ a.azione{text-decoration:none}
   <h1>Impostazioni</h1>
   <span class="eti">Aspetto</span><div class="temi" id="temi"></div>
   <select id="tema" class="nascosto"><option value="chiaro">Chiaro</option><option value="scuro">Scuro</option><option value="sistema">Sistema</option></select>
+  <span class="eti">Meteo</span>
+  <form class="cittaRiga" id="moduloCitta"><input class="testo" id="cercaCitta" type="text" placeholder="La tua città" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="La tua città"><button class="chip" id="trovaCitta">Cerca</button></form>
+  <div id="risultatiCitta"></div>
+  <div class="gruppo" id="cittaScelta" hidden><div class="riga"><span><b id="nomeCitta"></b><small id="statoMeteo"></small></span><button class="chip" id="togliCitta">Togli</button></div></div>
+  <p class="muted" id="notaMeteo">Facoltativo e solo con internet. A Open-Meteo arriva la zona scelta, mai i tuoi capi. Dati: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></p>
   <span class="eti">Backup e dati</span><p class="muted" id="riepilogo"></p>
   <div class="duo" style="margin-top:10px"><button class="carta" id="esporta"><svg class="i" aria-hidden="true"><use href="#i-su"/></svg>Esporta<small>Salva un backup</small></button><button class="carta" id="importa"><svg class="i" aria-hidden="true"><use href="#i-giu"/></svg>Importa<small>Recupera un backup</small></button></div>
   <input type="file" id="fileBackup" accept=".json,application/json" hidden>
@@ -1548,6 +1564,109 @@ function cardCombinazioni() {
   return gruppo(righe);
 }
 
+// ---- Meteo: l'unica parte che usa internet, e solo se è stata scelta una città ----
+const CIELO = [[[0], "sereno"], [[1, 2], "poco nuvoloso"], [[3], "nuvoloso"], [[45, 48], "nebbia"], [[51, 53, 55, 56, 57], "pioviggine"], [[61, 63, 65, 66, 67, 80, 81, 82], "pioggia"], [[71, 73, 75, 77, 85, 86], "neve"], [[95, 96, 99], "temporali"]];
+const cielo = codice => (CIELO.find(c => c[0].includes(codice)) || [0, ""])[1];
+const oggiLocale = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+const numeroVero = (...n) => n.every(Number.isFinite);
+let citta = null, previsione = null, chiedendo = false, fallitoAlle = 0;
+try {
+  const m = JSON.parse(localStorage.getItem("citta")), p = JSON.parse(localStorage.getItem("previsione"));
+  if (m && typeof m.nome === "string" && numeroVero(m.lat, m.lon)) citta = m;
+  if (citta && p && numeroVero(p.min, p.max, p.codice, p.quando)) previsione = p;
+} catch {}
+function ricorda(nome, valore) {
+  try { valore ? localStorage.setItem(nome, JSON.stringify(valore)) : localStorage.removeItem(nome); } catch {}
+}
+async function chiediInternet(indirizzo) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+  try {
+    const risposta = await fetch(indirizzo, { signal: stop.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+    if (!risposta.ok) throw new Error("risposta");
+    return await risposta.json();
+  } finally { clearTimeout(t); }
+}
+const meteoValido = () => citta && previsione && previsione.giorno === oggiLocale();
+async function aggiornaMeteo() {
+  // Al massimo una richiesta ogni due ore, e una pausa se il servizio non risponde
+  if (Math.abs(Date.now() - fallitoAlle) < 9e5) return;
+  if (!citta || chiedendo || (meteoValido() && Math.abs(Date.now() - previsione.quando) < 72e5)) return;
+  chiedendo = true;
+  const per = citta;
+  try {
+    const d = (await chiediInternet(`https://api.open-meteo.com/v1/forecast?latitude=${per.lat}&longitude=${per.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`)).daily;
+    const i = Math.max(0, d.time.indexOf(oggiLocale()));
+    const p = { giorno: d.time[i], quando: Date.now(), min: Math.round(d.temperature_2m_min[i]), max: Math.round(d.temperature_2m_max[i]), codice: d.weather_code[i] };
+    if (citta === per && numeroVero(p.min, p.max, p.codice)) { previsione = p; ricorda("previsione", p); }
+  } catch { if (citta === per) fallitoAlle = Date.now(); } // Senza internet la frase non compare
+  chiedendo = false;
+  if (citta && citta !== per) return aggiornaMeteo();
+  mostraMeteo();
+  if (db) disegnaOggi();
+}
+function fraseMeteo() {
+  if (!meteoValido()) return "";
+  const { min, max, codice } = previsione, tempo = cielo(codice), puliti = capi.filter(c => c.disponibile);
+  const conta = (lista, uno, tanti, nessuno) => lista.length ? `: hai ${lista.length} ${lista.length === 1 ? uno : tanti}` : nessuno;
+  const gradi = min === max ? `${max}°` : `tra ${min}° e ${max}°`;
+  const bagnato = ["pioviggine", "pioggia", "neve", "temporali"].includes(tempo);
+  let consiglio;
+  if (max <= 16 || (bagnato && max < 24)) consiglio = conta(puliti.filter(c => c.categoria === "Giubbotti"), "giubbotto pulito", "giubbotti puliti", ", ma non hai giubbotti puliti");
+  else if (max >= 25) consiglio = conta(puliti.filter(c => c.categoria === "Maglie" && ["T-shirt", "Canotte", "Polo"].includes(c.sottocategoria)), "maglia leggera pulita", "maglie leggere pulite", ": scegli qualcosa di leggero");
+  else consiglio = conta(puliti.filter(c => c.categoria === "Felpe"), "felpa pulita", "felpe pulite", ", ma non hai felpe pulite");
+  return `Oggi a${/^a/i.test(citta.nome) ? "d" : ""} ${citta.nome} ${gradi}${tempo ? ", " + tempo : ""}${consiglio}.`;
+}
+function mostraMeteo() {
+  $("moduloCitta").hidden = !!citta;
+  $("cittaScelta").hidden = !citta;
+  if (!citta) return;
+  $("nomeCitta").textContent = citta.nome;
+  $("statoMeteo").textContent = meteoValido() ? `Oggi ${previsione.min}° / ${previsione.max}° · ${cielo(previsione.codice)}` : chiedendo ? "Aggiorno il meteo…" : "Meteo non disponibile, riprovo più tardi";
+}
+let ricercaCitta = 0;
+$("moduloCitta").onsubmit = async e => {
+  e.preventDefault();
+  const testo = $("cercaCitta").value.trim(), turno = ++ricercaCitta, box = $("risultatiCitta");
+  if (testo.length < 2) return avviso("Scrivi il nome della città.");
+  $("trovaCitta").disabled = true;
+  box.textContent = "";
+  try {
+    const trovate = ((await chiediInternet(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(testo)}&count=5&language=it&format=json`)).results || []).filter(x => numeroVero(x.latitude, x.longitude));
+    if (turno !== ricercaCitta) return;
+    if (!trovate.length) avviso("Città non trovata. Controlla come è scritta.");
+    else {
+      box.append(gruppo(trovate.map(x => {
+        const b = document.createElement("button"), n = document.createElement("span"), dove = document.createElement("small");
+        b.className = "voce";
+        n.textContent = x.name;
+        dove.textContent = [x.admin1, x.country].filter(Boolean).join(", ");
+        b.append(n, dove);
+        // Un decimale indica solo la zona, circa 10 km
+        b.onclick = () => scegliCitta({ nome: String(x.name), lat: Math.round(x.latitude * 10) / 10, lon: Math.round(x.longitude * 10) / 10 });
+        return b;
+      }), ""));
+    }
+  } catch { if (turno === ricercaCitta) avviso("Non riesco a cercare la città. Controlla internet e riprova."); }
+  finally { if (turno === ricercaCitta) $("trovaCitta").disabled = false; }
+};
+function scegliCitta(nuova) {
+  ricercaCitta++;
+  citta = nuova;
+  fallitoAlle = 0;
+  previsione = null;
+  ricorda("citta", nuova);
+  ricorda("previsione", null);
+  $("risultatiCitta").textContent = $("cercaCitta").value = "";
+  $("trovaCitta").disabled = false;
+  const fatto = aggiornaMeteo();
+  mostraMeteo();
+  if (db) disegnaOggi();
+  return fatto;
+}
+$("togliCitta").onclick = () => scegliCitta(null);
+mostraMeteo();
+addEventListener("online", () => { fallitoAlle = 0; aggiornaMeteo(); });
+
 // ---- Riga del giorno ----
 let ultimaRiga = "";
 function frasiDelGiorno() {
@@ -1573,7 +1692,9 @@ function disegnaOggi() {
   const giorno = Math.floor((ora - ora.getTimezoneOffset() * 6e4) / 864e5);
   const data = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
   // Ogni giorno si comincia da una frase diversa
-  const giro = frasi.map((_, i) => frasi[(giorno + i) % frasi.length]), frase = giro.join("|");
+  const giro = frasi.map((_, i) => frasi[(giorno + i) % frasi.length]), meteo = fraseMeteo();
+  if (meteo) giro.unshift(meteo);
+  const frase = giro.join("|");
   const quanti = capi.length ? ` · ${capi.length} ${capi.length === 1 ? "capo" : "capi"}` : "";
   if (data + quanti + frase === ultimaRiga) return;
   ultimaRiga = data + quanti + frase;
@@ -1598,7 +1719,7 @@ function disegnaOggi() {
   $("oggi").replaceChildren(b, nastro);
   anima($("oggi"), "cambia");
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && db) disegnaOggi(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && db) { disegnaOggi(); aggiornaMeteo(); } });
 setInterval(() => { if (!document.hidden && db) disegnaOggi(); }, 60000);
 
 // ---- Preferenze (A o B?) ----
@@ -2128,6 +2249,7 @@ connetti().then(async () => {
   chiudiSplash();
   // Chiede al sistema di non cancellare i dati
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  aggiornaMeteo();
   mostraDesideri().catch(e => avvisoErrore("Non riesco ad aprire i desideri.", e));
 }).catch(e => {
   chiudiSplash();
