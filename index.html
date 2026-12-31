@@ -281,7 +281,14 @@ dialog .primaria{background:var(--accent)}
 .titolo{display:flex;align-items:center;gap:10px}
 .titolo h1{flex:1;min-width:0}
 #indietro{display:flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--ombra);color:var(--accent)}
-#oggi span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nastro{overflow:hidden;white-space:nowrap;margin:0 -20px;padding-left:20px;color:var(--muted);-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 28px),transparent)}
+.nastro>div{display:inline-flex;will-change:transform}
+.nastro.scorre>div{animation:scorri linear infinite}
+.nastro.fermo>div{animation-play-state:paused}
+#oggi .nastro span{display:inline-block}
+.nastro i{display:inline-block;width:5px;height:5px;margin:0 14px;border-radius:50%;background:var(--accent);vertical-align:middle}
+@keyframes scorri{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.nastro{overflow-x:auto}}
 #armadio.cambia{animation:entra .3s ease-out}
 /* ---- Desideri ---- */
 #desideri h1{font-family:"Playwrite",Georgia,serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:clamp(28px,9.4vw,42px);line-height:1.8;padding:0 48px 0 2px;margin:4px 0 0}
@@ -315,7 +322,7 @@ a.azione{text-decoration:none}
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-foglia" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-neve" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol><symbol id="i-fiore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M10 10C6 4 11 1 12 5c1-4 6-1 2 5 7-1 7 5 2 4 4 3-1 7-4 1-3 6-8 2-4-1-5 1-5-5 2-4z"/></symbol><symbol id="i-freccia" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chiuso" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-aperto" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol><symbol id="i-r2" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol><symbol id="i-r3" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-r4" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
 <main id="armadio">
   <div class="titolo"><button id="indietro" aria-label="Torna alle categorie" hidden><svg class="i" aria-hidden="true"><use href="#i-indietro"/></svg></button><h1 id="titoloArmadio">Il Mio Armadio</h1></div>
-  <p id="oggi"></p>
+  <div id="oggi"></div>
   <div class="barretta" id="barraArmadio"><button class="chip" id="vediTutti">Vedi tutti</button><button class="chip" id="apriDesideri"><svg class="i" aria-hidden="true"><use href="#i-cuore"/></svg>Desideri</button><button class="trigger" id="ordine" hidden></button></div>
   <div class="cerca"><svg class="i" aria-hidden="true"><use href="#i-cerca"/></svg><input type="search" class="campo" id="cerca" placeholder="Cerca per nome, tipo o colore" aria-label="Cerca"></div>
   <div class="filtri" id="sottofiltri"></div>
@@ -1480,7 +1487,7 @@ function cardCombinazioni() {
 }
 
 // ---- Riga del giorno ----
-let giroFrasi = 0, ultimaRiga = "";
+let ultimaRiga = "";
 function frasiDelGiorno() {
   if (!capi.length) return ["Aggiungi il primo capo per iniziare."];
   const frasi = [], gruppi = capiBase(), n = quanteCombinazioni(gruppi);
@@ -1493,6 +1500,9 @@ function frasiDelGiorno() {
   const fermo = capi.filter(c => c.disponibile && c.ultimoUso && giorni(c.ultimoUso) >= 14).sort((a, b) => a.ultimoUso - b.ultimoUso)[0];
   if (fermo) frasi.push(`“${fermo.nome}” è fermo da ${giorni(fermo.ultimoUso)} giorni.`);
   const mai = capi.filter(c => !c.usi && giorni(c.creato) >= 7).sort((a, b) => a.creato - b.creato)[0];
+  const meno = capi.filter(c => c.usi && c !== usato && c !== fermo).sort((a, b) => a.usi - b.usi || a.ultimoUso - b.ultimoUso)[0];
+  if (meno && meno.usi < usato.usi) frasi.push(`Il meno usato è “${meno.nome}”: ${meno.usi === 1 ? "1 utilizzo" : meno.usi + " utilizzi"}.`);
+  if (desideri.length) frasi.push(desideri.length === 1 ? `Nei desideri c’è “${desideri[0].nome}”.` : `Hai ${desideri.length} desideri in lista.`);
   if (mai) frasi.push(`“${mai.nome}” aspetta ancora il suo debutto.`);
   return frasi;
 }
@@ -1500,18 +1510,33 @@ function disegnaOggi() {
   const ora = new Date(), frasi = frasiDelGiorno();
   const giorno = Math.floor((ora - ora.getTimezoneOffset() * 6e4) / 864e5);
   const data = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  const frase = frasi[(giorno + giroFrasi) % frasi.length];
+  // Ogni giorno si comincia da una frase diversa
+  const giro = frasi.map((_, i) => frasi[(giorno + i) % frasi.length]), frase = giro.join("|");
   const quanti = capi.length ? ` · ${capi.length} ${capi.length === 1 ? "capo" : "capi"}` : "";
   if (data + quanti + frase === ultimaRiga) return;
   ultimaRiga = data + quanti + frase;
-  const b = document.createElement("b"), s = document.createElement("span");
+  const b = document.createElement("b"), nastro = document.createElement("div"), striscia = document.createElement("div");
   b.style.display = "block";
   b.textContent = data + quanti;
-  s.textContent = frase;
-  $("oggi").replaceChildren(b, s);
+  nastro.className = "nastro" + (giro.length > 1 ? " scorre" : "");
+  // Due copie uguali: quando finisce la prima, la seconda continua senza salti
+  for (let copia = 0; copia < (giro.length > 1 ? 2 : 1); copia++) {
+    const c = document.createElement("span");
+    if (copia) c.setAttribute("aria-hidden", "true");
+    for (const f of giro) {
+      c.append(f);
+      if (giro.length > 1) c.append(document.createElement("i"));
+    }
+    striscia.append(c);
+  }
+  striscia.style.animationDuration = Math.max(12, frase.length * .21) + "s";
+  nastro.append(striscia);
+  // Un tocco ferma la scritta, un altro la fa ripartire
+  nastro.onclick = () => nastro.classList.toggle("fermo");
+  $("oggi").replaceChildren(b, nastro);
   anima($("oggi"), "cambia");
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && db) { giroFrasi++; disegnaOggi(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && db) disegnaOggi(); });
 setInterval(() => { if (!document.hidden && db) disegnaOggi(); }, 60000);
 
 // ---- Preferenze (A o B?) ----
@@ -1825,6 +1850,7 @@ function disegnaDesideri() {
   const prezzati = desideri.filter(haPrezzo);
   $("contoDesideri").textContent = desideri.length ? `Desideri: ${desideri.length}` + (prezzati.length ? ` · Totale ${euro(prezzati.reduce((t, d) => t + d.prezzo, 0))}` : "") : "";
   scriviRiepilogo();
+  if (db) disegnaOggi();
   const box = $("listaDesideri");
   box.textContent = "";
   if (!desideri.length) {

@@ -16,7 +16,7 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Armadio: riquadri per categoria, ricerca, "Vedi tutti" con ordinamento
 - Aggiungi/modifica capo
 - Desideri: lista dei capi da comprare; "L'ho comprato" apre la scheda del capo già compilata
-- Riga del giorno (data e frase calcolata in locale) solo nella prima schermata: dentro una categoria o in "Vedi tutti" restano solo titolo e capi
+- Riga del giorno (data e scritta scorrevole con frasi calcolate in locale, senza meteo) solo nella prima schermata: dentro una categoria o in "Vedi tutti" restano solo titolo e capi
 - Outfit: "Vestimi" (caroselli con lucchetti), "Salvati" e "A o B?" (mini-torneo); "Crea card" genera l'immagine
 - Cesto, Statistiche (combinazioni, Color DNA), Impostazioni (tema, backup), splash animata
 
