@@ -15,8 +15,9 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 
 - Armadio: riquadri per categoria, ricerca, "Vedi tutti" con ordinamento
 - Aggiungi/modifica capo
-- Outfit: "Vestimi" (caroselli con lucchetti) e "Salvati"
-- Cesto, Statistiche, Impostazioni (tema, backup), splash animata
+- Riga del giorno sotto il titolo (data e frase calcolata in locale)
+- Outfit: "Vestimi" (caroselli con lucchetti), "Salvati" e "A o B?" (mini-torneo); "Crea card" genera l'immagine
+- Cesto, Statistiche (combinazioni, Color DNA), Impostazioni (tema, backup), splash animata
 
 ## Regole da rispettare sempre
 
@@ -35,3 +36,6 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
   in entrambi, altrimenti si perde. I backup vecchi, senza quel campo, devono restare importabili.
 - Nel backup, `app: "il-mio-armadio"` e `versione: 2` identificano il formato: non cambiarli con il nome dell'app.
 - `stagione` può contenere valori vecchi ("Tutte", "Mezze stagioni"): leggila con `stagioniDi()`.
+- Campo facoltativo `tinta` dei capi (`{nome, hex}`): colore letto dalla foto; se manca, `recuperaTinte()` lo calcola dopo l'avvio.
+- Punteggi di "A o B?" in localStorage (`preferenze`) e, facoltativi, nel backup (`preferenze`).
+- Il sito pubblicato è https://gianlucaa107.github.io/armadio/
