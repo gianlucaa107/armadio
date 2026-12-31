@@ -234,7 +234,7 @@ dialog .primaria{background:var(--accent)}
 #oggi b::first-letter{text-transform:uppercase}
 #oggi span{display:block;color:var(--muted)}
 #oggi.cambia{animation:entra .4s ease-out}
-#categorie{min-height:calc(100vh - 390px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#categorie{min-height:calc(100vh - 368px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 /* ---- Combinazioni e Color DNA ---- */
 .conto{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin:12px 0;text-align:center;color:var(--muted);font-size:13px}
 .conto b{display:block;font-size:22px;color:var(--text)}
@@ -277,6 +277,12 @@ dialog .primaria{background:var(--accent)}
 #categorie .i{margin:auto}
 @media (prefers-color-scheme:dark){:root:not([data-tema=chiaro]) #categorie{--sabbia:#6B5D47}}
 :root[data-tema=scuro] #categorie{--sabbia:#6B5D47}
+/* ---- Titolo dell'armadio ---- */
+.titolo{display:flex;align-items:center;gap:10px}
+.titolo h1{flex:1;min-width:0}
+#indietro{display:flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--ombra);color:var(--accent)}
+#oggi span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#armadio.cambia{animation:entra .3s ease-out}
 /* ---- Desideri ---- */
 #desideri h1{font-family:"Playwrite",Georgia,serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:clamp(28px,9.4vw,42px);line-height:1.8;padding:0 48px 0 2px;margin:4px 0 0}
 #apriDesideri .i,#tornaArmadio .i{color:var(--accent)}
@@ -308,12 +314,10 @@ a.azione{text-decoration:none}
 </div></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-foglia" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-neve" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol><symbol id="i-fiore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M10 10C6 4 11 1 12 5c1-4 6-1 2 5 7-1 7 5 2 4 4 3-1 7-4 1-3 6-8 2-4-1-5 1-5-5 2-4z"/></symbol><symbol id="i-freccia" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chiuso" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-aperto" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol><symbol id="i-r2" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol><symbol id="i-r3" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-r4" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-ingranaggio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-cesto" viewBox="0 0 24 24"><path d="M3 9h18l-2 12H5zM8 9l3-6M16 9l-3-6M9 13v4M15 13v4"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol><symbol id="i-maglia" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></symbol><symbol id="i-pantaloni" viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-2-11-2 11H5zM6 7h12"/></symbol><symbol id="i-felpa" viewBox="0 0 24 24"><path d="M9 4c1-2 5-2 6 0l4 3 2 11-3 1-1-7v9H7v-9l-1 7-3-1L5 7zM9 4c0 5 6 5 6 0M9 17h6"/></symbol><symbol id="i-giubbotto" viewBox="0 0 24 24"><path d="M9 3 5 6 3 19h4v2h10v-2h4L19 6l-4-3-3 4zM12 7v14M7 11v8M17 11v8"/></symbol><symbol id="i-scarpa" viewBox="0 0 24 24"><path d="M3 7h5l3 5 7 2c2 1 3 2 3 4v1H3zM3 16h18M11 12l2-2"/></symbol><symbol id="i-borsa" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-griglia" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-stelle" viewBox="0 0 24 24"><path d="m11 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></symbol><symbol id="i-regola" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-lavatrice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 17v3h16v-3"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol></svg>
 <main id="armadio">
-  <h1>Il Mio Armadio</h1>
+  <div class="titolo"><button id="indietro" aria-label="Torna alle categorie" hidden><svg class="i" aria-hidden="true"><use href="#i-indietro"/></svg></button><h1 id="titoloArmadio">Il Mio Armadio</h1></div>
   <p id="oggi"></p>
-  <p class="muted" id="conteggio"></p>
-  <div class="barretta"><button class="chip" id="vediTutti">Vedi tutti</button><button class="chip" id="apriDesideri"><svg class="i" aria-hidden="true"><use href="#i-cuore"/></svg>Desideri</button><button class="trigger" id="ordine" hidden></button></div>
+  <div class="barretta" id="barraArmadio"><button class="chip" id="vediTutti">Vedi tutti</button><button class="chip" id="apriDesideri"><svg class="i" aria-hidden="true"><use href="#i-cuore"/></svg>Desideri</button><button class="trigger" id="ordine" hidden></button></div>
   <div class="cerca"><svg class="i" aria-hidden="true"><use href="#i-cerca"/></svg><input type="search" class="campo" id="cerca" placeholder="Cerca per nome, tipo o colore" aria-label="Cerca"></div>
-  <div class="filtri" id="filtri"></div>
   <div class="filtri" id="sottofiltri"></div>
   <div id="categorie"></div>
   <div id="griglia"></div>
@@ -464,19 +468,30 @@ function chip(riga, testo, scelto, azione, icona) {
   $(riga).append(b);
 }
 function mostraFiltri() {
-  const posizione = [$("filtri").scrollLeft, $("sottofiltri").scrollLeft];
-  $("filtri").textContent = $("sottofiltri").textContent = "";
-  if (filtro) {
-    chip("filtri", "Categorie", false, () => { filtro = sottofiltro = ""; disegna(); }, "indietro");
-    chip("filtri", filtro, true, () => {}, ICONE[filtro]);
-  }
-  $("filtri").hidden = !filtro;
+  const posizione = $("sottofiltri").scrollLeft, dentro = !!filtro || tutti;
+  // Data, frase e pulsanti servono solo nella prima schermata
+  $("titoloArmadio").textContent = filtro || (tutti ? "Tutti i capi" : "Il Mio Armadio");
+  $("indietro").hidden = !dentro;
+  $("oggi").hidden = dentro;
+  $("barraArmadio").hidden = !!filtro;
+  $("vediTutti").hidden = $("apriDesideri").hidden = dentro;
+  $("ordine").hidden = !tutti;
+  $("sottofiltri").textContent = "";
   if (filtro)
     for (const t of ["", ...TIPI[filtro]])
       chip("sottofiltri", t || "Tutti i tipi", sottofiltro === t, () => { sottofiltro = t; disegna(); });
   $("sottofiltri").hidden = !filtro;
-  $("filtri").scrollLeft = posizione[0];
-  $("sottofiltri").scrollLeft = posizione[1];
+  $("sottofiltri").scrollLeft = posizione;
+}
+// Entra in una schermata dell'armadio, o torna alla prima
+function vaiArmadio(categoria, tuttiCapi) {
+  filtro = categoria;
+  tutti = !!tuttiCapi;
+  sottofiltro = "";
+  $("cerca").value = "";
+  disegna();
+  scrollTo(0, 0);
+  anima($("armadio"), "cambia", 400);
 }
 function mostraCategorie(inHome) {
   $("categorie").hidden = !inHome;
@@ -487,7 +502,7 @@ function mostraCategorie(inHome) {
     const b = document.createElement("button");
     b.dataset.categoria = c;
     b.innerHTML = ico(ICONE[c]) + c + `<small>Capi: ${capi.filter(x => x.categoria === c).length}</small>`;
-    b.onclick = () => { filtro = c; sottofiltro = ""; $("cerca").value = ""; disegna(); scrollTo(0, 0); };
+    b.onclick = () => vaiArmadio(c);
     $("categorie").append(b);
   }
 }
@@ -594,9 +609,6 @@ function disegna() {
   const parole = semplice($("cerca").value).split(" ").filter(Boolean);
   const visibili = capi.filter(c => parole.every(p => semplice([c.nome, c.categoria, c.sottocategoria, c.colore].join(" ")).includes(p)) && (!filtro || c.categoria === filtro) && (!sottofiltro || c.sottocategoria === sottofiltro));
   if (tutti) visibili.sort(ORDINI[ordine][1]);
-  $("vediTutti").textContent = tutti ? "‹ Torna alle cartelle" : "Vedi tutti";
-  $("ordine").hidden = !tutti;
-  $("apriDesideri").hidden = tutti;
   $("ordine").innerHTML = `<small>Ordina</small>${ORDINI[ordine][0]}${ico("freccia")}`;
   $("griglia").textContent = "";
   for (const c of visibili) {
@@ -620,8 +632,6 @@ function disegna() {
     b.onclick = () => apriEditor(c);
     $("griglia").append(b);
   }
-  const sporchi = capi.filter(c => !c.disponibile).length;
-  $("conteggio").textContent = capi.length ? `Capi: ${capi.length}, da lavare: ${sporchi}` : "";
   $("vuoto").hidden = visibili.length > 0;
   $("vuoto").querySelectorAll("p")[0].textContent = capi.length ? "Nessun capo trovato." : "L’armadio è vuoto.";
   $("vuoto").querySelectorAll("p")[1].textContent = capi.length ? "Tocca + per aggiungerne uno." : "Tocca + per aggiungere il primo capo.";
@@ -716,13 +726,10 @@ async function salva() {
     disponibile: $("disponibile").checked,
     prezzo,
     usi: corrente ? corrente.usi || 0 : 0,
-    ultimoUso: corrente ? corrente.ultimoUso || null : null,
-    tinta: corrente && corrente.foto === foto ? corrente.tinta || null : null
+    ultimoUso: corrente ? corrente.ultimoUso || null : null
   };
   const comprato = origine, scheda = schedaAperta, nelCesto = !capo.disponibile && (!corrente || corrente.disponibile);
   try {
-    // Se il colore non si legge, il capo si salva lo stesso
-    if (!capo.tinta) capo.tinta = await estraiTinta(capo.foto).catch(() => null);
     await scrivi(s => s.put(capo));
     $("toast").hidden = true;
     if (comprato) {
@@ -774,7 +781,7 @@ function pagina(nome) {
   scrollTo(0, 0);
 }
 $("navArmadio").onclick = () => {
-  if (!$("armadio").hidden) { tutti = false; filtro = sottofiltro = ""; $("cerca").value = ""; disegna(); }
+  if (!$("armadio").hidden) vaiArmadio("");
   pagina("armadio");
 };
 $("navOutfit").onclick = () => pagina("outfit");
@@ -832,8 +839,7 @@ $("fileBackup").onchange = async e => {
         disponibile: c.disponibile !== false,
         prezzo: typeof c.prezzo === "number" && c.prezzo >= 0 ? c.prezzo : null,
         usi: Math.max(0, Math.floor(Number(c.usi) || 0)),
-        ultimoUso: Number(c.ultimoUso) || null,
-        tinta: tintaValida(c.tinta)
+        ultimoUso: Number(c.ultimoUso) || null
       };
     });
     outfitImportati = Array.isArray(dati.outfit) ? dati.outfit.map(o => {
@@ -879,7 +885,6 @@ async function importa(sostituisci) {
       await mostraDesideri();
     } catch { messaggio = "Capi e outfit importati, ma non i desideri. Riprova."; }
     avviso(messaggio);
-    recuperaTinte();
   } catch (e) { avvisoErrore("Importazione non riuscita: i tuoi capi non sono stati modificati.", e); }
   daImportare = [];
 }
@@ -1290,7 +1295,8 @@ const ORDINI = {
   cpw: ["Costo per utilizzo", inFondo(c => haPrezzo(c) && c.usi > 0 ? c.prezzo / c.usi : null, 1)],
   prezzo: ["Prezzo", inFondo(c => haPrezzo(c) ? c.prezzo : null, -1)]
 };
-$("vediTutti").onclick = () => { tutti = !tutti; filtro = sottofiltro = ""; $("cerca").value = ""; disegna(); };
+$("vediTutti").onclick = () => vaiArmadio("", true);
+$("indietro").onclick = () => vaiArmadio("");
 $("ordine").onclick = () => menu("Ordina per", Object.entries(ORDINI).map(([k, v]) => [k, v[0]]), ordine, v => { ordine = v; disegna(); });
 
 // ---- Animazioni ----
@@ -1348,60 +1354,6 @@ function volaNelCesto(img) {
   setTimeout(() => { g.remove(); anima($("numCesto"), "pop"); }, 550);
 }
 
-// ---- Colore reale dalla foto ----
-const TINTE = { ...COLORI, Arancione: "#d9772f", Viola: "#76528f" };
-function famiglia(r, g, b) {
-  // Spazio Lab: misura i colori in modo simile all'occhio
-  const [R, G, B] = [r, g, b].map(v => (v /= 255) > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92);
-  const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-  const x = f((.4124 * R + .3576 * G + .1805 * B) / .9505), y = f(.2126 * R + .7152 * G + .0722 * B), z = f((.0193 * R + .1192 * G + .9505 * B) / 1.089);
-  const L = 116 * y - 16, A = 500 * (x - y), Z = 200 * (y - z), C = Math.hypot(A, Z), h = (Math.atan2(Z, A) * 180 / Math.PI + 360) % 360;
-  if (L < 12) return "Nero";
-  if (C < (L < 30 ? 11 : 9)) return L > 84 ? "Bianco" : L < 27 ? "Nero" : "Grigio";
-  if (h >= 345 || h < 50) return L >= 65 || (L >= 50 && (h >= 345 || h < 18)) ? "Rosa" : C < 24 && h > 25 && h < 50 ? "Marrone" : "Rosso";
-  if (h < 80) return C >= 45 && L >= 50 ? "Arancione" : L >= 62 ? "Beige" : "Marrone";
-  if (h < 112) return C >= 42 && L >= 58 ? "Giallo" : L >= 62 ? "Beige" : h >= 95 ? "Verde" : "Marrone";
-  if (h < 195) return "Verde";
-  if (h < 305) return L >= 58 ? "Azzurro" : "Blu";
-  return h >= 330 && L >= 60 ? "Rosa" : "Viola";
-}
-async function estraiTinta(src) {
-  const img = await caricaImmagine(src);
-  const w = 80, h = 100, c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  x.fillStyle = "#fff";
-  x.fillRect(0, 0, w, h);
-  x.drawImage(img, 0, 0, w, h);
-  const d = x.getImageData(0, 0, w, h).data;
-  // Toglie solo il bianco collegato ai bordi: un capo bianco non sparisce
-  const fuori = new Uint8Array(w * h), coda = [];
-  const prova = i => {
-    if (!fuori[i] && Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >= 244) { fuori[i] = 1; coda.push(i); }
-  };
-  for (let i = 0; i < w; i++) { prova(i); prova((h - 1) * w + i); }
-  for (let i = 0; i < h; i++) { prova(i * w); prova(i * w + w - 1); }
-  while (coda.length) {
-    const i = coda.pop(), cx = i % w;
-    if (cx) prova(i - 1);
-    if (cx < w - 1) prova(i + 1);
-    if (i >= w) prova(i - w);
-    if (i < w * (h - 1)) prova(i + w);
-  }
-  const somme = {};
-  let dentro = 0;
-  for (let i = 0; i < w * h; i++) {
-    if (fuori[i]) continue;
-    dentro++;
-    const p = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], n = famiglia(...p);
-    const s = somme[n] = somme[n] || [0, 0, 0, 0];
-    s[0]++;
-    p.forEach((v, k) => { s[k + 1] += v; });
-  }
-  if (dentro < w * h * .02) return { nome: "Bianco", hex: "#ffffff" };
-  const [nome, s] = Object.entries(somme).sort((a, b) => b[1][0] - a[1][0])[0];
-  return { nome, hex: "#" + s.slice(1).map(v => Math.round(v / s[0]).toString(16).padStart(2, "0")).join("") };
-}
 function caricaImmagine(src) {
   return new Promise((ok, ko) => {
     const i = new Image();
@@ -1410,45 +1362,29 @@ function caricaImmagine(src) {
     i.src = src;
   });
 }
-const tintaValida = t => t && Object.keys(TINTE).includes(t.nome) && /^#[0-9a-f]{6}$/.test(t.hex) ? { nome: t.nome, hex: t.hex } : null;
-// Recupera un po' alla volta il colore dei capi già salvati
-let recupero = false;
-const illeggibili = new Set();
-const senzaTinta = () => capi.filter(c => !tintaValida(c.tinta) && !illeggibili.has(c.id));
-async function recuperaTinte() {
-  if (recupero) return;
-  recupero = true;
-  try {
-    for (let c; (c = senzaTinta()[0]);) {
-      let tinta;
-      try { tinta = await estraiTinta(c.foto); }
-      catch { illeggibili.add(c.id); continue; }
-      // Rilegge il capo nell'archivio, per non coprire modifiche appena fatte
-      await scrivi(s => {
-        s.get(c.id).onsuccess = e => {
-          const ora = e.target.result;
-          if (ora && ora.foto === c.foto) s.put({ ...ora, tinta });
-        };
-      });
-      c.tinta = tinta;
-      const nuovo = capi.find(x => x.id === c.id);
-      if (nuovo && nuovo.foto === c.foto) nuovo.tinta = tinta;
-      if (!$("stat").hidden) disegnaDna();
-      await attesa(120);
-    }
-  } catch {} // Riproverà alla prossima apertura
-  recupero = false;
-  disegnaDna();
+// ---- Color DNA: usa solo il colore scelto nella scheda ----
+const TINTE = { ...COLORI, Arancione: "#d9772f", Viola: "#76528f", Lilla: "#b9a0cf", Fucsia: "#c2347f", Bordeaux: "#6b1f2a", "Blu scuro": "#17294f", "Blu navy": "#17294f", Navy: "#17294f", Celeste: "#a5cbe6", Turchese: "#3aa7a3", Crema: "#efe4cc", Panna: "#f3ecdc", Cammello: "#b98a56", Kaki: "#8a8259", "Verde militare": "#4a5136", Senape: "#c39a2c", Antracite: "#3a3c40", Argento: "#bfc2c6", Oro: "#c4a14a" };
+const coloreDi = c => (c.colore || "").trim().replace(/\s+/g, " ");
+// Un colore scritto a mano prende la tinta del nome, o della sua prima parola
+function tintaDi(nome) {
+  const cerca = t => Object.keys(TINTE).find(n => semplice(n) === semplice(t));
+  return TINTE[cerca(nome) || cerca(nome.split(" ")[0])] || "#b9aa97";
 }
-
+const SENZA = "\0";
 let tintaScelta = "";
 function disegnaDna() {
   const box = $("dna");
   if (!box) return;
   box.textContent = "";
-  const noti = capi.filter(c => tintaValida(c.tinta)), restano = senzaTinta().length;
-  const gruppi = Object.keys(TINTE).map(n => [n, noti.filter(c => c.tinta.nome === n)]).filter(g => g[1].length).sort((a, b) => b[1].length - a[1].length);
-  if (!gruppi.some(g => g[0] === tintaScelta)) tintaScelta = "";
+  const noti = capi.filter(coloreDi), senza = capi.filter(c => !coloreDi(c)), mappa = new Map();
+  for (const c of noti) {
+    const k = semplice(coloreDi(c)), n = Object.keys(TINTE).find(x => semplice(x) === k) || coloreDi(c);
+    if (!mappa.has(k)) mappa.set(k, [n[0].toUpperCase() + n.slice(1), []]);
+    mappa.get(k)[1].push(c);
+  }
+  const gruppi = [...mappa.values()].sort((a, b) => b[1].length - a[1].length);
+  const elenco = tintaScelta === SENZA ? senza : (gruppi.find(g => g[0] === tintaScelta) || [0, []])[1];
+  if (!elenco.length) tintaScelta = "";
   // Percentuali intere che insieme fanno sempre 100
   const parti = gruppi.map(g => g[1].length / noti.length * 100), perc = parti.map(Math.floor);
   parti.map((p, i) => [p - perc[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - perc.reduce((t, n) => t + n, 0)).forEach(x => { perc[x[1]]++; });
@@ -1458,16 +1394,16 @@ function disegnaDna() {
   box.append(blocco);
   if (noti.length) {
     const barra = document.createElement("div"), legenda = document.createElement("div");
-    barra.className = "dna" + (tintaScelta ? " filtrata" : "");
+    barra.className = "dna" + (tintaScelta && tintaScelta !== SENZA ? " filtrata" : "");
     legenda.className = "tinte";
     gruppi.forEach(([nome, lista], i) => {
       const scegli = () => { tintaScelta = tintaScelta === nome ? "" : nome; disegnaDna(); };
       const b = document.createElement("button"), l = document.createElement("button");
-      // Ogni striscia è il colore vero di un capo
-      const veri = lista.map(c => c.tinta.hex).sort(), n = veri.length;
-      b.style.cssText = `flex:${n} 1 0;background:linear-gradient(90deg,${veri.map((v, k) => `${v} ${k / n * 100}% ${(k + 1) / n * 100}%`).join(",")})`;
+      const tinta = tintaDi(nome);
+      b.style.cssText = `flex:${lista.length} 1 0;background:${tinta}`;
       b.setAttribute("aria-label", `${nome}, ${perc[i]}%`);
-      l.innerHTML = `<i style="background:${TINTE[nome]}"></i>${nome} ${perc[i]}%`;
+      l.innerHTML = `<i style="background:${tinta}"></i>`;
+      l.append(`${nome} ${perc[i]}%`);
       l.className = "chip";
       for (const x of [b, l]) {
         x.classList.toggle("scelto", tintaScelta === nome);
@@ -1479,12 +1415,22 @@ function disegnaDna() {
     });
     blocco.append(barra, legenda);
   }
-  const nota = testo(restano ? `Sto leggendo i colori dalle foto: ne mancano ${restano}.` : noti.length ? tintaScelta ? "" : "Tocca un colore per vedere i capi." : "Non riesco a leggere i colori dalle foto.");
-  if (nota.textContent) { nota.style.marginTop = noti.length ? "12px" : "0"; blocco.append(nota); }
+  if (senza.length) {
+    const b = document.createElement("button"), riga = document.createElement("div");
+    riga.className = "tinte";
+    b.className = "chip" + (tintaScelta === SENZA ? " scelto" : "");
+    b.setAttribute("aria-pressed", tintaScelta === SENZA);
+    b.textContent = `Senza colore: ${senza.length}`;
+    b.onclick = () => { tintaScelta = tintaScelta === SENZA ? "" : SENZA; disegnaDna(); };
+    riga.append(b);
+    blocco.append(riga);
+  }
+  const nota = testo(tintaScelta === SENZA ? "Tocca un capo per scegliere il colore." : !noti.length ? "Scegli il colore nella scheda dei capi per vederlo qui." : tintaScelta ? "" : "Tocca un colore per vedere i capi.");
+  if (nota.textContent) { nota.style.marginTop = "12px"; blocco.append(nota); }
   if (tintaScelta) {
     const l = document.createElement("div");
     l.className = "lista dnaCapi";
-    l.append(...gruppi.find(g => g[0] === tintaScelta)[1].map(c => riga(c, c.sottocategoria || c.categoria)));
+    l.append(...elenco.map(c => riga(c, c.sottocategoria || c.categoria)));
     box.append(l);
   }
 }
@@ -1539,7 +1485,7 @@ function frasiDelGiorno() {
   if (!capi.length) return ["Aggiungi il primo capo per iniziare."];
   const frasi = [], gruppi = capiBase(), n = quanteCombinazioni(gruppi);
   const giorni = t => Math.floor((Date.now() - t) / 864e5);
-  frasi.push(n ? `Oggi hai ${combinazioni(n)} ${n === 1 ? "pronta" : "pronte"}.` : `Per un outfit completo manca: ${mancanze(gruppi).join(", ")}.`);
+  frasi.push(n ? `Oggi hai ${combinazioni(n)} ${n === 1 ? "pronta" : "pronte"}.` : `Per un outfit manca: ${BASE.filter((b, i) => !gruppi[i].length).map(b => b[1][0].toLowerCase()).join(", ")}.`);
   const sporchi = capi.filter(c => !c.disponibile).length;
   frasi.push(sporchi ? sporchi === 1 ? "Nel cesto c’è 1 capo." : `Nel cesto ci sono ${sporchi} capi.` : "Il cesto è vuoto: è tutto pulito.");
   const usato = [...capi].sort((a, b) => (b.usi || 0) - (a.usi || 0))[0];
@@ -1555,11 +1501,12 @@ function disegnaOggi() {
   const giorno = Math.floor((ora - ora.getTimezoneOffset() * 6e4) / 864e5);
   const data = ora.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
   const frase = frasi[(giorno + giroFrasi) % frasi.length];
-  if (data + frase === ultimaRiga) return;
-  ultimaRiga = data + frase;
+  const quanti = capi.length ? ` · ${capi.length} ${capi.length === 1 ? "capo" : "capi"}` : "";
+  if (data + quanti + frase === ultimaRiga) return;
+  ultimaRiga = data + quanti + frase;
   const b = document.createElement("b"), s = document.createElement("span");
   b.style.display = "block";
-  b.textContent = data;
+  b.textContent = data + quanti;
   s.textContent = frase;
   $("oggi").replaceChildren(b, s);
   anima($("oggi"), "cambia");
@@ -2093,7 +2040,6 @@ connetti().then(async () => {
   chiudiSplash();
   // Chiede al sistema di non cancellare i dati
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  setTimeout(recuperaTinte, 2500);
   mostraDesideri().catch(e => avvisoErrore("Non riesco ad aprire i desideri.", e));
 }).catch(e => {
   chiudiSplash();
