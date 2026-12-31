@@ -1,0 +1,37 @@
+# worn
+
+PWA personale per catalogare i vestiti, usata su iPhone dalla schermata Home.
+Pubblicata con GitHub Pages dal ramo `main`.
+
+L'utente non sa programmare: rispondi sempre in italiano semplice.
+
+## File
+
+- `index.html`: tutta l'app (HTML, CSS e JavaScript insieme)
+- `sw.js`: funzionamento offline e versione della cache
+- `manifest.json`, `icon.png`, `playwrite.ttf`
+
+## Funzioni
+
+- Armadio: riquadri per categoria, ricerca, "Vedi tutti" con ordinamento
+- Aggiungi/modifica capo
+- Outfit: "Vestimi" (caroselli con lucchetti) e "Salvati"
+- Cesto, Statistiche, Impostazioni (tema, backup), splash animata
+
+## Regole da rispettare sempre
+
+- Tutto locale e offline: nessuna libreria o server esterno.
+- Non rompere IndexedDB (`armadio`, versione 2, archivi `capi` e `outfit`) né il formato del backup JSON.
+- Non perdere i dati già salvati.
+- Stile crema/bordeaux (chiaro) e antracite/rosa antico (scuro), icone SVG, font Playwrite su titoli e splash.
+- Niente `alert`, `confirm`, `prompt` o menu nativi: usa i pannelli dell'app (`avviso`, `chiedi`, `menu`).
+- A ogni modifica dell'app aumenta la versione della cache in `sw.js` (`armadio-vN`).
+- Prima di pubblicare, prova che l'app funzioni e di' all'utente cosa hai controllato.
+
+## Note tecniche
+
+- `sw.js` risponde prima dalla cache: senza una nuova versione, l'iPhone continua a mostrare la vecchia app.
+- `salva()` e l'importazione del backup ricostruiscono ogni capo campo per campo: un campo nuovo va aggiunto
+  in entrambi, altrimenti si perde. I backup vecchi, senza quel campo, devono restare importabili.
+- Nel backup, `app: "il-mio-armadio"` e `versione: 2` identificano il formato: non cambiarli con il nome dell'app.
+- `stagione` può contenere valori vecchi ("Tutte", "Mezze stagioni"): leggila con `stagioniDi()`.
