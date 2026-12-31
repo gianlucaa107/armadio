@@ -862,6 +862,7 @@ function pagina(nome) {
   if (nome === "desideri") $("navArmadio").classList.add("attivo");
   $("navImpostazioni").innerHTML = ico(nome === "impostazioni" ? "chiudi" : "ingranaggio");
   $("navImpostazioni").setAttribute("aria-label", nome === "impostazioni" ? "Chiudi impostazioni" : "Impostazioni");
+  if (nome === "impostazioni") mostraMeteo();
   if (nome === "outfit") { disegnaVestimi(); disegnaTorneo(); }
   scrollTo(0, 0);
 }
@@ -1567,13 +1568,18 @@ function cardCombinazioni() {
 // ---- Meteo: l'unica parte che usa internet, e solo se è stata scelta una città ----
 const CIELO = [[[0], "sereno"], [[1, 2], "poco nuvoloso"], [[3], "nuvoloso"], [[45, 48], "nebbia"], [[51, 53, 55, 56, 57], "pioviggine"], [[61, 63, 65, 66, 67, 80, 81, 82], "pioggia"], [[71, 73, 75, 77, 85, 86], "neve"], [[95, 96, 99], "temporali"]];
 const cielo = codice => (CIELO.find(c => c[0].includes(codice)) || [0, ""])[1];
-const oggiLocale = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+// Giorno e ora nella città scelta
+function adessoLi(scarto) {
+  const t = new Date(Date.now() + scarto * 1000).toISOString();
+  return { giorno: t.slice(0, 10), ora: Number(t.slice(11, 13)) };
+}
+const orePrevisteValide = p => Array.isArray(p.ore) && p.ore.length > 0 && p.ore.every(o => Array.isArray(o) && numeroVero(...o));
 const numeroVero = (...n) => n.every(Number.isFinite);
 let citta = null, previsione = null, chiedendo = false, fallitoAlle = 0;
 try {
   const m = JSON.parse(localStorage.getItem("citta")), p = JSON.parse(localStorage.getItem("previsione"));
   if (m && typeof m.nome === "string" && numeroVero(m.lat, m.lon)) citta = m;
-  if (citta && p && numeroVero(p.min, p.max, p.codice, p.quando)) previsione = p;
+  if (citta && p && numeroVero(p.scarto, p.quando) && orePrevisteValide(p)) previsione = p;
 } catch {}
 function ricorda(nome, valore) {
   try { valore ? localStorage.setItem(nome, JSON.stringify(valore)) : localStorage.removeItem(nome); } catch {}
@@ -1586,7 +1592,7 @@ async function chiediInternet(indirizzo) {
     return await risposta.json();
   } finally { clearTimeout(t); }
 }
-const meteoValido = () => citta && previsione && previsione.giorno === oggiLocale();
+const meteoValido = () => citta && previsione && previsione.giorno === adessoLi(previsione.scarto).giorno;
 async function aggiornaMeteo() {
   // Al massimo una richiesta ogni due ore, e una pausa se il servizio non risponde
   if (Math.abs(Date.now() - fallitoAlle) < 9e5) return;
@@ -1594,34 +1600,57 @@ async function aggiornaMeteo() {
   chiedendo = true;
   const per = citta;
   try {
-    const d = (await chiediInternet(`https://api.open-meteo.com/v1/forecast?latitude=${per.lat}&longitude=${per.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`)).daily;
-    const i = Math.max(0, d.time.indexOf(oggiLocale()));
-    const p = { giorno: d.time[i], quando: Date.now(), min: Math.round(d.temperature_2m_min[i]), max: Math.round(d.temperature_2m_max[i]), codice: d.weather_code[i] };
-    if (citta === per && numeroVero(p.min, p.max, p.codice)) { previsione = p; ricorda("previsione", p); }
+    const d = await chiediInternet(`https://api.open-meteo.com/v1/forecast?latitude=${per.lat}&longitude=${per.lon}&hourly=temperature_2m,weather_code&timezone=auto&forecast_days=2`);
+    const scarto = d.utc_offset_seconds, { giorno } = adessoLi(scarto);
+    // Per ogni ora di oggi: ora, gradi, codice del cielo
+    const p = { giorno, scarto, quando: Date.now(), ore: d.hourly.time.map((t, i) => [t, d.hourly.temperature_2m[i], d.hourly.weather_code[i]]).filter(o => o[0].startsWith(giorno)).map(o => [Number(o[0].slice(11, 13)), Math.round(o[1]), o[2]]) };
+    if (!orePrevisteValide(p)) throw new Error("dati");
+    if (citta === per) { previsione = p; ricorda("previsione", p); }
   } catch { if (citta === per) fallitoAlle = Date.now(); } // Senza internet la frase non compare
   chiedendo = false;
   if (citta && citta !== per) return aggiornaMeteo();
   mostraMeteo();
   if (db) disegnaOggi();
 }
+const bagnato = codice => codice >= 51;
+const alle = (n, prima) => n === 1 ? prima + "ll’1" : prima + "lle " + n;
+// Il tempo di adesso e la prossima pioggia (o neve) fino a mezzanotte
+function meteoOra() {
+  const { ora } = adessoLi(previsione.scarto), restano = previsione.ore.filter(o => o[0] >= ora);
+  if (!restano.length) return null;
+  const [, gradi, codice] = restano[0], inizio = restano.findIndex(o => bagnato(o[2]));
+  let cosa = "", quando = "";
+  if (inizio >= 0) {
+    let fine = inizio;
+    // Un'ora asciutta in mezzo non interrompe la pioggia
+    while (fine + 1 < restano.length && (bagnato(restano[fine + 1][2]) || (restano[fine + 2] && bagnato(restano[fine + 2][2])))) fine++;
+    cosa = cielo(Math.max(...restano.slice(inizio, fine + 1).map(o => o[2])));
+    const da = restano[inizio][0], a = restano[fine][0] + 1;
+    quando = inizio === 0 ? (a > 23 ? "fino a mezzanotte" : "fino " + alle(a, "a")) : alle(da, "da") + (a > 23 ? " in poi" : " " + alle(a, "a"));
+    const ancora = restano.slice(fine + 1).find(o => bagnato(o[2]));
+    if (ancora) quando += " e di nuovo " + alle(ancora[0], "da");
+  }
+  const adesso = inizio === 0 ? `${cosa} ${quando}` : cielo(codice);
+  return { gradi, adesso, dopo: inizio > 0 ? `${cosa} ${quando}` : "", piove: inizio >= 0, max: Math.max(...restano.map(o => o[1])) };
+}
 function fraseMeteo() {
-  if (!meteoValido()) return "";
-  const { min, max, codice } = previsione, tempo = cielo(codice), puliti = capi.filter(c => c.disponibile);
+  const m = meteoValido() && meteoOra();
+  if (!m) return "";
+  const { max } = m, puliti = capi.filter(c => c.disponibile);
   const conta = (lista, uno, tanti, nessuno) => lista.length ? `: hai ${lista.length} ${lista.length === 1 ? uno : tanti}` : nessuno;
-  const gradi = min === max ? `${max}°` : `tra ${min}° e ${max}°`;
-  const bagnato = ["pioviggine", "pioggia", "neve", "temporali"].includes(tempo);
   let consiglio;
-  if (max <= 16 || (bagnato && max < 24)) consiglio = conta(puliti.filter(c => c.categoria === "Giubbotti"), "giubbotto pulito", "giubbotti puliti", ", ma non hai giubbotti puliti");
+  if (max <= 16 || (m.piove && max < 24)) consiglio = conta(puliti.filter(c => c.categoria === "Giubbotti"), "giubbotto pulito", "giubbotti puliti", ", ma non hai giubbotti puliti");
   else if (max >= 25) consiglio = conta(puliti.filter(c => c.categoria === "Maglie" && ["T-shirt", "Canotte", "Polo"].includes(c.sottocategoria)), "maglia leggera pulita", "maglie leggere pulite", ": scegli qualcosa di leggero");
   else consiglio = conta(puliti.filter(c => c.categoria === "Felpe"), "felpa pulita", "felpe pulite", ", ma non hai felpe pulite");
-  return `Oggi a${/^a/i.test(citta.nome) ? "d" : ""} ${citta.nome} ${gradi}${tempo ? ", " + tempo : ""}${consiglio}.`;
+  return `A${/^a/i.test(citta.nome) ? "d" : ""} ${citta.nome} ora ${[m.gradi + "°", m.adesso, m.dopo].filter(Boolean).join(", ")}${consiglio}.`;
 }
 function mostraMeteo() {
   $("moduloCitta").hidden = !!citta;
   $("cittaScelta").hidden = !citta;
   if (!citta) return;
   $("nomeCitta").textContent = citta.nome;
-  $("statoMeteo").textContent = meteoValido() ? `Oggi ${previsione.min}° / ${previsione.max}° · ${cielo(previsione.codice)}` : chiedendo ? "Aggiorno il meteo…" : "Meteo non disponibile, riprovo più tardi";
+  const m = meteoValido() && meteoOra();
+  $("statoMeteo").textContent = m ? "Ora " + [m.gradi + "°", m.adesso, m.dopo].filter(Boolean).join(", ") : chiedendo ? "Aggiorno il meteo…" : "Meteo non disponibile, riprovo più tardi";
 }
 let ricercaCitta = 0;
 $("moduloCitta").onsubmit = async e => {
@@ -1720,7 +1749,7 @@ function disegnaOggi() {
   anima($("oggi"), "cambia");
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && db) { disegnaOggi(); aggiornaMeteo(); } });
-setInterval(() => { if (!document.hidden && db) disegnaOggi(); }, 60000);
+setInterval(() => { if (!document.hidden && db) { disegnaOggi(); mostraMeteo(); aggiornaMeteo(); } }, 60000);
 
 // ---- Preferenze (A o B?) ----
 const chiave = (a, b) => a < b ? a + "|" + b : b + "|" + a;

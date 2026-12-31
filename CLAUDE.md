@@ -42,4 +42,4 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Punteggi di "A o B?" in localStorage (`preferenze`) e, facoltativi, nel backup (`preferenze`).
 - Il sito pubblicato è https://gianlucaa107.github.io/armadio/
 - Desideri in un database separato (`armadio-desideri`, versione 1, archivio `desideri`) e, facoltativi, nel backup (`desideri`).
-- Meteo in localStorage: `citta` (nome e coordinate arrotondate) e `previsione` (dati del giorno). Non entrano nel backup. Senza internet la frase non compare.
+- Meteo in localStorage: `citta` (nome e coordinate arrotondate) e `previsione` (ore di oggi: ora, gradi, codice; la frase mostra il tempo di adesso e gli orari della prossima pioggia). Non entrano nel backup. Senza internet la frase non compare.
