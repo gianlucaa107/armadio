@@ -384,30 +384,76 @@ let db, capi = [], corrente = null, foto = "", daImportare = [], outfits = [], o
 
 function apriDB() {
   return new Promise((ok, ko) => {
+    let scaduto = false;
+    const attesa = setTimeout(() => { scaduto = true; ko(new DOMException("", "TimeoutError")); }, 6000);
     const r = indexedDB.open("armadio", 2);
     r.onupgradeneeded = () => {
       for (const n of ["capi", "outfit"])
         if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" });
     };
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => ko(r.error);
+    r.onsuccess = () => {
+      clearTimeout(attesa);
+      if (scaduto) return r.result.close();
+      ok(r.result);
+    };
+    r.onerror = () => { clearTimeout(attesa); ko(r.error); };
   });
+}
+// Apre l'archivio, o lo riapre se il telefono lo ha chiuso in sottofondo
+let apertura = null;
+function connetti() {
+  if (db) return Promise.resolve(db);
+  if (!apertura) apertura = apriDB().then(d => {
+    db = d;
+    d.onclose = () => { if (db === d) db = null; };
+    return d;
+  }).finally(() => { apertura = null; });
+  return apertura;
+}
+// Se il collegamento all'archivio è caduto, lo riapre e riprova una volta
+async function conArchivio(lavoro) {
+  const d = await connetti();
+  try { return await lavoro(d); }
+  catch (e) {
+    if (e && e.name === "QuotaExceededError") throw e;
+    if (db === d) { db = null; try { d.close(); } catch {} }
+    return lavoro(await connetti());
+  }
 }
 // Esegue una modifica e aspetta che sia davvero salvata
 function scrivi(azione) {
-  return new Promise((ok, ko) => {
-    const t = db.transaction(["capi", "outfit"], "readwrite");
-    azione(t.objectStore("capi"), t.objectStore("outfit"));
+  return conArchivio(d => new Promise((ok, ko) => {
+    const t = d.transaction(["capi", "outfit"], "readwrite");
     t.oncomplete = () => ok();
-    t.onerror = t.onabort = () => ko(t.error);
-  });
+    t.onerror = e => ko(e.target.error || t.error);
+    t.onabort = () => ko(t.error);
+    try { azione(t.objectStore("capi"), t.objectStore("outfit")); }
+    catch (e) { ko(e); t.abort(); }
+  }));
 }
 function leggi(archivio) {
-  return new Promise((ok, ko) => {
-    const r = db.transaction(archivio).objectStore(archivio).getAll();
+  return conArchivio(d => new Promise((ok, ko) => {
+    const t = d.transaction(archivio);
+    const r = t.objectStore(archivio).getAll();
     r.onsuccess = () => ok(r.result);
     r.onerror = () => ko(r.error);
-  });
+    t.onabort = () => ko(t.error);
+  }));
+}
+// Dice il motivo vero dell'errore: lo spazio solo se è davvero lo spazio
+function avvisoErrore(inizio, e) {
+  const nome = (e && e.name) || "sconosciuto";
+  const motivo = nome === "QuotaExceededError"
+    ? "Lo spazio per l’app è finito: libera memoria sul telefono, oppure apri il link in Safari o Chrome."
+    : !db
+      ? "Questo browser blocca l’archivio. Apri il link in Safari o Chrome, non dentro un’altra app e non in navigazione privata."
+      : "Chiudi e riapri l’app, poi riprova.";
+  avviso(`${inizio} ${motivo} (Codice: ${nome})`, 10000);
+}
+// Dopo un salvataggio riuscito: un problema qui non significa dati persi
+async function aggiorna() {
+  try { await mostraCapi(); }
+  catch (e) { avviso("Salvato, ma non riesco ad aggiornare la schermata. Chiudi e riapri l’app.", 10000); }
 }
 
 async function mostraCapi() {
@@ -545,9 +591,10 @@ async function salva() {
   };
   try {
     await scrivi(s => s.put(capo));
-    await mostraCapi();
+    $("toast").hidden = true;
+    await aggiorna();
     chiudi();
-  } catch { avviso("Salvataggio non riuscito. Controlla lo spazio libero sul telefono."); }
+  } catch (e) { avvisoErrore("Salvataggio non riuscito.", e); }
   salvando = false;
 }
 $("salva").onclick = $("salva2").onclick = salva;
@@ -562,9 +609,9 @@ $("elimina").onclick = async () => {
       s.delete(id);
       outfits.filter(x => x.capi.includes(id)).forEach(x => o.put({ ...x, capi: x.capi.filter(i => i !== id) }));
     });
-    await mostraCapi();
+    await aggiorna();
     chiudi();
-  } catch { avviso("Eliminazione non riuscita."); }
+  } catch (e) { avvisoErrore("Eliminazione non riuscita.", e); }
 };
 
 function pagina(nome) {
@@ -590,7 +637,11 @@ $("navImpostazioni").onclick = () => {
 };
 $("navCesto").onclick = () => pagina("cesto");
 $("navStat").onclick = () => pagina("stat");
-$("aggiungi").onclick = () => apriEditor(null);
+$("aggiungi").onclick = () => {
+  apriEditor(null);
+  // Avvisa subito, prima di compilare tutto per niente
+  connetti().catch(e => avvisoErrore("Qui non posso salvare i capi.", e));
+};
 
 function scarica(file) {
   const a = document.createElement("a");
@@ -655,10 +706,10 @@ async function importa(sostituisci) {
       daImportare.forEach(c => s.put(c));
       (outfitImportati || []).forEach(x => o.put(x));
     });
-    await mostraCapi();
+    await aggiorna();
     pagina("armadio");
     avviso("Backup importato.");
-  } catch { avviso("Importazione non riuscita. I tuoi capi non sono stati modificati."); }
+  } catch (e) { avvisoErrore("Importazione non riuscita: i tuoi capi non sono stati modificati.", e); }
   daImportare = [];
 }
 $("unisci").onclick = () => importa(false);
@@ -762,17 +813,17 @@ $("salvaOutfit").onclick = async () => {
   outfitCorrente = o;
   try {
     await scrivi((s, archivio) => archivio.put({ id: o.id, creato: o.creato, nome, capi: ids }));
-    await mostraCapi();
+    await aggiorna();
     chiudiOutfit();
-  } catch { avviso("Salvataggio non riuscito."); }
+  } catch (e) { avvisoErrore("Salvataggio non riuscito.", e); }
 };
 $("eliminaOutfit").onclick = async () => {
   if (!await chiedi("Eliminare questo outfit? I capi restano nell’armadio.")) return;
   try {
     await scrivi((s, o) => o.delete(outfitCorrente.id));
-    await mostraCapi();
+    await aggiorna();
     chiudiOutfit();
-  } catch { avviso("Eliminazione non riuscita."); }
+  } catch (e) { avvisoErrore("Eliminazione non riuscita.", e); }
 };
 
 // ---- Utilizzi e prezzo ----
@@ -803,8 +854,8 @@ async function indossa(lista) {
     nuovi = lista.map(c => ({ ...c, usi: (c.usi || 0) + 1, ultimoUso: Date.now() }));
     try {
       await scrivi(s => nuovi.forEach(n => s.put(n)));
-      await mostraCapi();
-    } catch { nuovi = null; avviso("Salvataggio non riuscito."); }
+      await aggiorna();
+    } catch (e) { nuovi = null; avvisoErrore("Salvataggio non riuscito.", e); }
   }
   registrando = false;
   return nuovi;
@@ -864,8 +915,8 @@ function disegnaCesto() {
 async function lava(lista) {
   try {
     await scrivi(s => lista.forEach(c => s.put({ ...c, disponibile: true })));
-    await mostraCapi();
-  } catch { avviso("Salvataggio non riuscito."); }
+    await aggiorna();
+  } catch (e) { avvisoErrore("Salvataggio non riuscito.", e); }
 }
 $("puliti").onclick = () => lava(capi.filter(c => sporchiScelti.has(c.id)));
 $("svuota").onclick = async () => { if (await chiedi("Segnare tutti i capi del cesto come puliti?")) lava(capi.filter(c => !c.disponibile)); };
@@ -929,11 +980,11 @@ function chiudiSplash() {
 
 // ---- Avvisi ----
 let timer;
-function avviso(testo) {
+function avviso(testo, durata = 3500) {
   $("toast").textContent = testo;
   $("toast").hidden = false;
   clearTimeout(timer);
-  timer = setTimeout(() => { $("toast").hidden = true; }, 3500);
+  timer = setTimeout(() => { $("toast").hidden = true; }, durata);
 }
 function chiedi(testo) {
   return new Promise(ok => {
@@ -1110,17 +1161,16 @@ for (const [id, v] of [["segVestimi", true], ["segSalvati", false]])
     disegnaVestimi();
   };
 
-apriDB().then(async d => {
-  db = d;
+connetti().then(async () => {
   await mostraCapi();
   // Aspetta il font (al massimo 0,6 secondi), poi chiude l'avvio
   await Promise.race([document.fonts.load('30px "Playwrite"'), new Promise(ok => setTimeout(ok, 600))]).catch(() => {});
   chiudiSplash();
   // Chiede al sistema di non cancellare i dati
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-}).catch(() => {
+}).catch(e => {
   chiudiSplash();
-  avviso("Non riesco ad aprire l’archivio. Non usare la navigazione privata.");
+  avvisoErrore("Non riesco ad aprire l’archivio.", e);
 });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
