@@ -290,10 +290,17 @@ dialog .primaria{background:var(--accent)}
 @keyframes scorri{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.nastro{overflow-x:auto}}
 /* Apertura e chiusura delle categorie */
-#velo{position:fixed;inset:0;z-index:1;background:var(--bg);will-change:clip-path,opacity}
+#velo{position:fixed;inset:0;z-index:1;overflow:hidden;will-change:opacity}
+#velo.libero{pointer-events:none}
+#velo>div{position:absolute;inset:-24px;border-radius:24px;overflow:hidden;background:var(--bg);transform-origin:0 0;will-change:transform,opacity}
+#velo>div>div{position:absolute;inset:0;background:var(--campo);will-change:opacity}
+#velo>.i{position:absolute;color:var(--accent);stroke-width:1.4;will-change:transform,opacity}
+/* Durante il passaggio il telefono non ricalcola sfocature e scritte */
+.transita nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
+.transita .nastro>div{animation-play-state:paused}
 #navImpostazioni{z-index:2}
 @keyframes sale{from{opacity:0;transform:translateY(18px)}}
-.arriva .titolo,.arriva #barraArmadio,.arriva .cerca,.arriva #sottofiltri,.arriva #griglia .capo,.arriva #vuoto{animation:sale .45s cubic-bezier(.2,.7,.3,1) backwards}
+.arriva .titolo,.arriva #barraArmadio,.arriva .cerca,.arriva #sottofiltri,.arriva #griglia .capo:nth-child(-n+6),.arriva #vuoto{animation:sale .45s cubic-bezier(.2,.7,.3,1) backwards}
 .arriva .cerca,.arriva #barraArmadio{animation-delay:.02s}
 .arriva #sottofiltri{animation-delay:.04s}
 .arriva #griglia .capo,.arriva #vuoto{animation-delay:.05s}
@@ -548,38 +555,54 @@ async function vaiArmadio(categoria, tuttiCapi) {
   const v = velo = document.createElement("div");
   v.id = "velo";
   document.body.append(v);
-  const ritaglio = el => {
-    const p = v.getBoundingClientRect(), q = el.getBoundingClientRect(), n = x => Math.max(0, x) + "px";
-    return `inset(${n(q.top)} ${n(p.width - q.right)} ${n(p.height - q.bottom)} ${n(q.left)} round ${getComputedStyle(el).borderTopLeftRadius})`;
+  // Si muovono solo posizione, scala e trasparenza: ci pensa la scheda grafica
+  const pannello = document.createElement("div"), tinta = document.createElement("div");
+  pannello.append(tinta);
+  v.append(pannello);
+  const comeRiquadro = el => {
+    const q = el.getBoundingClientRect(), w = innerWidth + 48, h = innerHeight + 48;
+    return `translate3d(${q.left + 24}px,${q.top + 24}px,0) scale(${q.width / w},${q.height / h})`;
   };
-  const pieno = "inset(0px 0px 0px 0px round 0px)", morbida = "cubic-bezier(.45,.05,.25,1)";
-  const muovi = (passi, duration, easing = "ease-out", delay = 0) => v.animate(passi, { duration, easing, delay, fill: "both" });
+  const pieno = "translate3d(0,0,0) scale(1,1)", morbida = "cubic-bezier(.45,.05,.25,1)";
+  // Prosegue comunque, anche se il telefono mette in pausa l'animazione
+  const muovi = (el, passi, duration, easing = "ease-out", delay = 0) => Promise.race([el.animate(passi, { duration, easing, delay, fill: "both" }).finished.catch(() => {}), attesa(duration + delay + 150)]);
+  const fotogramma = () => Promise.race([new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))), attesa(150)]);
+  document.body.classList.add("transita");
   try {
     if (entra) {
-      muovi([{ opacity: 0 }, { opacity: 1 }], 140);
-      muovi([{ clipPath: ritaglio(origine(categoria)), backgroundColor: "var(--campo)" }, { clipPath: pieno, backgroundColor: "var(--bg)" }], 430, morbida);
-      const icona = origine(categoria).querySelector(".i");
+      const da = origine(categoria), icona = da.querySelector(".i");
       if (icona) {
         // L'icona accompagna il riquadro verso il centro
         const q = icona.getBoundingClientRect(), i = icona.cloneNode(true), x = innerWidth / 2 - q.left - q.width / 2, y = innerHeight * .42 - q.top - q.height / 2;
-        i.style.cssText = `position:absolute;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;color:var(--accent);stroke-width:1.4`;
+        i.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`;
         v.append(i);
-        i.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(1.9)`, opacity: 0 }], { duration: 440, easing: morbida, fill: "both" });
+        muovi(i, [{ transform: "translate3d(0,0,0) scale(1)", opacity: 1 }, { opacity: 1, offset: .55 }, { transform: `translate3d(${x}px,${y}px,0) scale(1.9)`, opacity: 0 }], 400, morbida);
       }
-      await attesa(335);
+      muovi(pannello, [{ opacity: 0 }, { opacity: 1 }], 120);
+      muovi(tinta, [{ opacity: 1 }, { opacity: 0 }], 360, "ease-in");
+      await muovi(pannello, [{ transform: comeRiquadro(da) }, { transform: pieno }], 360, morbida);
+      // Il lavoro pesante si fa adesso, a schermo coperto
       applica();
-      anima($("armadio"), "arriva", 900);
-      muovi([{ opacity: 1 }, { opacity: 0 }], 200);
-      await attesa(200);
+      v.classList.add("libero");
+      const prime = [...document.querySelectorAll("#griglia .capo img")].slice(0, 6);
+      await Promise.race([Promise.all(prime.map(i => i.decode().catch(() => {}))), attesa(200)]);
+      await fotogramma();
+      anima($("armadio"), "arriva", 800);
+      await muovi(v, [{ opacity: 1 }, { opacity: 0 }], 180);
     } else {
-      muovi([{ opacity: 0 }, { opacity: 1 }], 170);
-      await attesa(170);
+      tinta.style.opacity = 0;
+      await muovi(pannello, [{ opacity: 0 }, { opacity: 1 }], 140);
       applica();
-      muovi([{ clipPath: pieno, backgroundColor: "var(--bg)" }, { clipPath: ritaglio(origine(uscita)), backgroundColor: "var(--campo)" }], 440, morbida);
-      v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 250, easing: "ease-in", fill: "forwards" });
-      await attesa(450);
+      v.classList.add("libero");
+      await fotogramma();
+      muovi(tinta, [{ opacity: 0 }, { opacity: 1 }], 390, morbida);
+      muovi(v, [{ opacity: 1 }, { opacity: 0 }], 170, "ease-in", 220);
+      await muovi(pannello, [{ transform: pieno }, { transform: comeRiquadro(origine(uscita)) }], 390, morbida);
     }
-  } finally { v.remove(); if (velo === v) velo = null; }
+  } finally {
+    v.remove();
+    if (velo === v) { velo = null; document.body.classList.remove("transita"); }
+  }
 }
 function mostraCategorie(inHome) {
   $("categorie").hidden = !inHome;
@@ -679,6 +702,7 @@ async function aggiorna() {
 
 async function mostraCapi() {
   capi = (await leggi("capi")).sort((a, b) => b.creato - a.creato);
+  for (const id of fotoPronte.keys()) if (!capi.some(c => c.id === id)) fotoPronte.delete(id);
   outfits = (await leggi("outfit")).sort((a, b) => b.creato - a.creato);
   disegna();
   disegnaOutfit();
@@ -692,6 +716,16 @@ async function mostraCapi() {
 function scriviRiepilogo() {
   $("riepilogo").textContent = `In archivio: ${capi.length} ${capi.length === 1 ? "capo" : "capi"}, ${outfits.length} outfit e ${desideri.length} ${desideri.length === 1 ? "desiderio" : "desideri"}, salvati solo su questo telefono.`;
 }
+// Tiene le foto già caricate, così riaprire una sezione non le ricarica
+const fotoPronte = new Map();
+function fotoGriglia(c) {
+  const pronta = fotoPronte.get(c.id);
+  if (pronta && pronta.foto === c.foto) return pronta.img;
+  const img = document.createElement("img");
+  img.decoding = "async"; img.loading = "lazy"; img.alt = ""; img.src = c.foto;
+  fotoPronte.set(c.id, { foto: c.foto, img });
+  return img;
+}
 function disegna() {
   mostraFiltri();
   const parole = semplice($("cerca").value).split(" ").filter(Boolean);
@@ -703,8 +737,7 @@ function disegna() {
     const b = document.createElement("button");
     b.className = "capo";
     b.dataset.id = c.id;
-    const img = document.createElement("img");
-    img.src = c.foto; img.alt = ""; img.loading = "lazy";
+    const img = fotoGriglia(c);
     const info = document.createElement("div");
     const nome = document.createElement("b");
     nome.textContent = c.nome;

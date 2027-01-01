@@ -44,3 +44,4 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Desideri in un database separato (`armadio-desideri`, versione 1, archivio `desideri`) e, facoltativi, nel backup (`desideri`).
 - Meteo in localStorage: `citta` (nome e coordinate arrotondate) e `previsione` (ore di oggi: ora, gradi, codice; la frase mostra il tempo di adesso e gli orari della prossima pioggia). Non entrano nel backup. Senza internet la frase non compare.
 - Niente grana o texture sullo sfondo: provata nella v26, rallentava l'app sull'iPhone dell'utente anche se nelle prove simulate era fluida.
+- Animazioni: muovere solo `transform` e `opacity` (niente `clip-path` o colori animati) e ridisegnare a schermo coperto: su iPhone il resto va a scatti.
