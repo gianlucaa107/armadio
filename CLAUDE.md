@@ -27,6 +27,7 @@ L'utente non sa programmare: rispondi sempre in italiano semplice.
 - Non rompere IndexedDB (`armadio`, versione 2, archivi `capi` e `outfit`) né il formato del backup JSON.
 - Non perdere i dati già salvati.
 - Stile crema/bordeaux (chiaro) e antracite/rosa antico (scuro), icone SVG, font Playwrite su titoli, splash e scritta scorrevole.
+- Sfondo con grana di carta molto leggera, disegnata in locale dallo script iniziale (`--granaChiara`, `--granaScura`); i riquadri delle foto restano bianchi.
 - Niente `alert`, `confirm`, `prompt` o menu nativi: usa i pannelli dell'app (`avviso`, `chiedi`, `menu`).
 - A ogni modifica dell'app aumenta la versione della cache in `sw.js` (`armadio-vN`).
 - Prima di pubblicare, prova che l'app funzioni e di' all'utente cosa hai controllato.

@@ -20,6 +20,29 @@
     m.content=t==="scuro"||(t==="sistema"&&m.media.indexOf("dark")>-1)?"#121110":"#FAF7F2";
   });
   window.inizio=Date.now();
+  // Grana di carta: un riquadro disegnato qui una volta sola, poi ripetuto come sfondo
+  try{
+    var L=360,n=L*L,seme=7,caso=function(){seme=(seme*16807)%2147483647;return seme/2147483647};
+    var fine=new Float32Array(n),fibre=new Float32Array(n),i,k;
+    for(i=0;i<n;i++)fine[i]=caso()+caso()-1;
+    // Fibre corte e sottili; oltre il bordo rientrano dal lato opposto
+    for(i=0;i<230;i++){
+      var x=caso()*L,y=caso()*L,a=caso()*6.28,piega=(caso()-.5)*.09,forza=caso()<.6?-1:1,lunga=14+caso()*34;
+      for(k=0;k<lunga;k++){x+=Math.cos(a);y+=Math.sin(a);a+=piega;fibre[(((y|0)%L+L)%L)*L+((x|0)%L+L)%L]=forza*Math.sin(3.14*k/lunga)}
+    }
+    var c=document.createElement("canvas");c.width=c.height=L;
+    var g=c.getContext("2d"),p=g.createImageData(L,L);
+    [["--granaChiara",[250,247,242],3.6,4.5],["--granaScura",[18,17,16],3.2,4.5]].forEach(function(t){
+      for(i=0;i<n;i++){
+        // Media con i vicini: grana morbida, non puntini
+        var v=(fine[i]*2+fine[i%L?i-1:i+L-1]+fine[i<L?i+n-L:i-L])/2.4,d=Math.round(v*t[2]+fibre[i]*t[3]);
+        for(k=0;k<3;k++)p.data[i*4+k]=t[1][k]+d;
+        p.data[i*4+3]=255;
+      }
+      g.putImageData(p,0,0);
+      document.documentElement.style.setProperty(t[0],"url("+c.toDataURL("image/png")+")");
+    });
+  }catch(e){} // Senza grana resta il colore unito
   // Sicurezza: la schermata di avvio non resta mai bloccata
   setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},8000);
 })();
@@ -334,6 +357,12 @@ a.azione{text-decoration:none}
 #risultatiCitta small{color:var(--muted);font-size:13px}
 #notaMeteo{margin-top:8px;font-size:13px}
 #notaMeteo a{color:inherit}
+/* ---- Grana di carta ---- */
+:root{--grana:var(--granaChiara,none)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=chiaro]){--grana:var(--granaScura,none)}}
+:root[data-tema=scuro]{--grana:var(--granaScura,none)}
+body,#splash,#velo,#editor>main,#editorOutfit,#editorDesiderio>main,.piede{background-image:var(--grana);background-size:180px 180px}
+@media (prefers-contrast:more){:root{--granaChiara:none!important;--granaScura:none!important}}
 </style>
 </head>
 <body>
